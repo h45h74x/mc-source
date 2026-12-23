@@ -57,10 +57,13 @@ namespace McSource.Models.Vmf
       classes.AddRange(Entities);
       classes.Add(Cordon);
 
+      // All text first: a value VMF cannot hold must not truncate an existing map
+      var texts = classes.Select(v => v.ToVmf(0).ToString()).ToList();
+
       using StreamWriter outfile = new StreamWriter(filePath);
-      foreach (var c in classes.Select(v => v.ToVmf(0)))
+      foreach (var text in texts)
       {
-        outfile.WriteLine(c.ToString()); 
+        outfile.WriteLine(text);
       }
     }
 

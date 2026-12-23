@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+﻿using System;
 using McSource.Models.Vmf.Abstract;
 using VmfSharp;
 using VmfSharp.Interfaces;
@@ -33,7 +33,7 @@ namespace McSource.Models.Vmf.Axis
 
     public override string ToString()
     {
-      return $"[{X} {Y} {Z} {Translation}] {Scaling.ToString(CultureInfo.GetCultureInfo("en-US"))}";
+      return FormattableString.Invariant($"[{X} {Y} {Z} {Translation}] {Scaling}");
     }
   }
 }
