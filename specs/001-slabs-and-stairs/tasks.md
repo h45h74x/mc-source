@@ -8,7 +8,7 @@ Each task is one commit and leaves `dotnet test mc-source.sln` green. Copy or li
   - `VmfFile.Cells` takes a cell size (default 40) and floors negative values; the current cast to `int` is wrong for -0.5.
   - Move the `Convert` helper and its temporary folder to a base class, so that new test files can use it.
   - Accept: all tests pass. A new test finds the correct 20-unit cells of a brush on both sides of the origin.
-- [ ] **T2 [P] Textures for all slabs and stairs.** `McSource.Models.Config`, `GetConfigEntry` in `Block.cs`, `config.yml`, `McSource.Models.Config/README.md`.
+- [x] **T2 [P] Textures for all slabs and stairs.** `McSource.Models.Config`, `GetConfigEntry` in `Block.cs`, `config.yml`, `McSource.Models.Config/README.md`.
   - The name rule, the 16 lines and the `sides` fix from the plan. Remove the five misnamed keys.
   - Accept (new `ConfigTests.cs`): type and texture are correct for `cobblestone_slab`, `stone_brick_stairs`, `deepslate_tile_slab`, `cherry_stairs`, `waxed_cut_copper_stairs`, `quartz_stairs`, the side of `sandstone_slab`, and `somemod:marble_slab`. An explicit entry wins.
 - [ ] **T3 [P] Boxes in units.** `Box.cs`, `Face/*`, `Block.cs`, `DetailBlock.cs`, `SkyboxBlock.cs`, `Schematic.cs`.
