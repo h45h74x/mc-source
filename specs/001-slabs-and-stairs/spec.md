@@ -1,6 +1,6 @@
 # Slab and stair shapes
 
-Issues: #7 (stairs), #8 (slab). Status: draft, decision D1 is open.
+Issues: #7 (stairs), #8 (slab). Status: approved, D1 is option A.
 
 ## Goal
 
@@ -33,7 +33,7 @@ Filled quarters of the step, seen from above. North is up in the map. Derived fr
 
 Fences, panes, trapdoors, plants, water in waterlogged blocks, `nodraw` on hidden faces, textures per side of a rotated block.
 
-## D1: step height (user decision)
+## D1: step height (decided: option A)
 
 Half a block is 20 units. A Source player steps up 18 (`sv_stepsize`, [movevars_shared.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/movevars_shared.cpp)). A slope of 45 degrees is walkable: its normal is 0.707, the limit is 0.7 ([gamemovement.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/gamemovement.cpp)).
 
