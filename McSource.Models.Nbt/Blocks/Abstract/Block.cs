@@ -237,10 +237,11 @@ namespace McSource.Models.Nbt.Blocks.Abstract
         case BlockType.Rod:
         case BlockType.Sign:
         case BlockType.Slab:
-        case BlockType.Stairs:
         case BlockType.Torch:
         case BlockType.Trapdoor:
           return new DetailBlock(parent, blockInfo, coordinates, config, blockEntity);
+        case BlockType.Stairs:
+          return new StairsBlock(parent, blockInfo, coordinates, config, blockEntity);
         case BlockType.Ignored:
           return new IgnoredBlock(parent, blockInfo, coordinates, blockEntity);
         default:

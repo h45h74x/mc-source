@@ -122,7 +122,15 @@ public sealed class SchematicFile
   private static readonly Dictionary<string, (byte Id, byte Data)> LegacyIds = new()
   {
     ["minecraft:air"] = (0, 0), ["minecraft:stone"] = (1, 0), ["minecraft:cobblestone"] = (4, 0),
-    ["minecraft:oak_planks"] = (5, 0), ["minecraft:oak_slab"] = (126, 0)
+    ["minecraft:oak_planks"] = (5, 0), ["minecraft:oak_slab"] = (126, 0),
+    ["minecraft:oak_stairs[facing=east,half=bottom]"] = (53, 0),
+    ["minecraft:oak_stairs[facing=west,half=bottom]"] = (53, 1),
+    ["minecraft:oak_stairs[facing=south,half=bottom]"] = (53, 2),
+    ["minecraft:oak_stairs[facing=north,half=bottom]"] = (53, 3),
+    ["minecraft:oak_stairs[facing=east,half=top]"] = (53, 4),
+    ["minecraft:oak_stairs[facing=west,half=top]"] = (53, 5),
+    ["minecraft:oak_stairs[facing=south,half=top]"] = (53, 6),
+    ["minecraft:oak_stairs[facing=north,half=top]"] = (53, 7)
   };
 
   public string SaveLegacy(string path)
