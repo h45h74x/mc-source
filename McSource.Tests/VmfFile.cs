@@ -100,14 +100,18 @@ public sealed class VmfFile
   }
 
   /// <summary>Block cells covered by a brush, in map coordinates.</summary>
-  public static IEnumerable<(int X, int Y, int Z)> Cells(Node solid)
+  public static IEnumerable<(int X, int Y, int Z)> Cells(Node solid) => Cells(solid, BlockSize);
+
+  /// <summary>Cells of <paramref name="size"/> units covered by a brush, e.g. 20 for half blocks.</summary>
+  // uint: an int does not convert to it, so SelectMany(Cells) cannot pass the element index as the size.
+  public static IEnumerable<(int X, int Y, int Z)> Cells(Node solid, uint size)
   {
     var corners = Corners(solid);
-    var min = corners.Aggregate(Vector3.Min) / BlockSize;
-    var max = corners.Aggregate(Vector3.Max) / BlockSize;
-    for (var x = (int) min.X; x < max.X; x++)
-    for (var y = (int) min.Y; y < max.Y; y++)
-    for (var z = (int) min.Z; z < max.Z; z++)
+    var min = corners.Aggregate(Vector3.Min) / size;
+    var max = corners.Aggregate(Vector3.Max) / size;
+    for (var x = (int) MathF.Floor(min.X); x < max.X; x++)
+    for (var y = (int) MathF.Floor(min.Y); y < max.Y; y++)
+    for (var z = (int) MathF.Floor(min.Z); z < max.Z; z++)
     {
       yield return (x, y, z);
     }

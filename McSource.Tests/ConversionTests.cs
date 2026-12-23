@@ -7,38 +7,9 @@ using McSource.Models.Vmf;
 namespace McSource.Tests;
 
 /// <summary>Converts generated schematics and checks the resulting maps.</summary>
-public sealed class ConversionTests : IDisposable
+public sealed class ConversionTests : ConversionTestBase
 {
   private const string Air = "minecraft:air";
-  private static readonly string ConfigPath = Path.Combine(AppContext.BaseDirectory, "config.yml");
-  private readonly string _dir = Directory.CreateTempSubdirectory("mcsource-tests").FullName;
-
-  public void Dispose() => Directory.Delete(_dir, true);
-
-  private VmfFile Convert(SchematicFile schematic, string format = "sponge3", Region? region = null)
-  {
-    var input = Path.Combine(_dir, "build");
-    var output = Path.Combine(_dir, "map.vmf");
-    if (format.StartsWith("world"))
-    {
-      // Crosses the borders of chunks, sections and region files
-      schematic.SaveWorld(input, int.Parse(format[5..]), -3, 14, -2);
-      Region.TryParse($"-3,14,-2,{schematic.Width - 4},{schematic.Height + 13},{schematic.Length - 3}", out region);
-    }
-
-    _ = format switch
-    {
-      var world when world.StartsWith("world") => input,
-      "legacy" => schematic.SaveLegacy(input),
-      "litematica" => schematic.SaveLitematica(input),
-      "structure" => schematic.SaveStructure(input),
-      _ => schematic.Save(input, format[^1] - '0')
-    };
-    Assert.True(new Converter().Convert(input, output, ConfigPath, region: region));
-    var vmf = new VmfFile(output);
-    vmf.AssertCompilable();
-    return vmf;
-  }
 
   private static SchematicFile RandomBuild()
   {
@@ -174,23 +145,23 @@ public sealed class ConversionTests : IDisposable
   public void RegionOutsideTheBuildFails()
   {
     Region.TryParse("10,0,0,12,0,0", out var region);
-    var input = new SchematicFile(5, 1, 5).Save(Path.Combine(_dir, "build.schem"));
-    Assert.False(new Converter().Convert(input, Path.Combine(_dir, "map.vmf"), ConfigPath, region: region));
+    var input = new SchematicFile(5, 1, 5).Save(Path.Combine(Dir, "build.schem"));
+    Assert.False(new Converter().Convert(input, Path.Combine(Dir, "map.vmf"), ConfigPath, region: region));
   }
 
   [Fact]
   public void ReadsZippedWorldsBelowSeaLevelButNotOtherDimensions()
   {
     var stone = new SchematicFile(2, 2, 2) { [0, 0, 0] = "minecraft:stone" };
-    stone.SaveWorld(Path.Combine(_dir, "zip", "My.World"), 18, 0, -40, 0);
-    new SchematicFile(2, 2, 2) { [0, 0, 0] = "minecraft:dirt" }.SaveWorld(Path.Combine(_dir, "zip", "My.World", "DIM1"), 18, 0, -40, 0);
-    var zip = Path.Combine(_dir, "world.zip");
-    ZipFile.CreateFromDirectory(Path.Combine(_dir, "zip"), zip);
+    stone.SaveWorld(Path.Combine(Dir, "zip", "My.World"), 18, 0, -40, 0);
+    new SchematicFile(2, 2, 2) { [0, 0, 0] = "minecraft:dirt" }.SaveWorld(Path.Combine(Dir, "zip", "My.World", "DIM1"), 18, 0, -40, 0);
+    var zip = Path.Combine(Dir, "world.zip");
+    ZipFile.CreateFromDirectory(Path.Combine(Dir, "zip"), zip);
 
     Region.TryParse("0,-40,0,1,-39,1", out var region);
-    foreach (var input in new[] { zip, Path.Combine(_dir, "zip", "My.World"), Path.Combine(_dir, "zip", "My.World", "level.dat") })
+    foreach (var input in new[] { zip, Path.Combine(Dir, "zip", "My.World"), Path.Combine(Dir, "zip", "My.World", "level.dat") })
     {
-      var output = Path.Combine(_dir, "map.vmf");
+      var output = Path.Combine(Dir, "map.vmf");
       Assert.True(new Converter().Convert(input, output, ConfigPath, region: region));
       var material = Assert.Single(new VmfFile(output).Solids.Select(s => s.All("side").First()["material"]), m => m != "tools/toolsskybox");
       Assert.Equal("minecraft/stone", material);
@@ -200,10 +171,10 @@ public sealed class ConversionTests : IDisposable
   [Fact]
   public void WorldsNeedARegionThatExists()
   {
-    var world = new SchematicFile(2, 2, 2).SaveWorld(Path.Combine(_dir, "world"), 18, 0, 0, 0);
+    var world = new SchematicFile(2, 2, 2).SaveWorld(Path.Combine(Dir, "world"), 18, 0, 0, 0);
     Region.TryParse("5000,0,5000,5010,10,5010", out var nowhere);
-    Assert.False(new Converter().Convert(world, Path.Combine(_dir, "map.vmf"), ConfigPath));
-    Assert.False(new Converter().Convert(world, Path.Combine(_dir, "map.vmf"), ConfigPath, region: nowhere));
+    Assert.False(new Converter().Convert(world, Path.Combine(Dir, "map.vmf"), ConfigPath));
+    Assert.False(new Converter().Convert(world, Path.Combine(Dir, "map.vmf"), ConfigPath, region: nowhere));
   }
 
   [Theory]
@@ -223,7 +194,7 @@ public sealed class ConversionTests : IDisposable
   [Fact]
   public void MapDoesNotDependOnTheCulture()
   {
-    var output = Path.Combine(_dir, "map.vmf");
+    var output = Path.Combine(Dir, "map.vmf");
     Convert(RandomBuild());
     var expected = File.ReadAllBytes(output);
 
@@ -233,7 +204,7 @@ public sealed class ConversionTests : IDisposable
       CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
       Assert.Equal("\u2212", CultureInfo.CurrentCulture.NumberFormat.NegativeSign);
       // Not the Convert helper: only the writer runs under this culture, not the checks
-      Assert.True(new Converter().Convert(Path.Combine(_dir, "build"), output, ConfigPath));
+      Assert.True(new Converter().Convert(Path.Combine(Dir, "build"), output, ConfigPath));
     }
     finally
     {
@@ -246,10 +217,10 @@ public sealed class ConversionTests : IDisposable
   [Fact]
   public void UnwritableTextureNameKeepsTheExistingMap()
   {
-    var input = new SchematicFile(1, 1, 1) { [0, 0, 0] = "minecraft:stone" }.Save(Path.Combine(_dir, "build.schem"));
-    var config = Path.Combine(_dir, "config.yml");
+    var input = new SchematicFile(1, 1, 1) { [0, 0, 0] = "minecraft:stone" }.Save(Path.Combine(Dir, "build.schem"));
+    var config = Path.Combine(Dir, "config.yml");
     File.WriteAllText(config, "materialsPath: x\ntextures:\n  minecraft:\n    stone:\n      texture: 'a\"b'\n");
-    var output = Path.Combine(_dir, "map.vmf");
+    var output = Path.Combine(Dir, "map.vmf");
     File.WriteAllText(output, "old map");
 
     Assert.False(new Converter().Convert(input, output, config));
@@ -269,21 +240,21 @@ public sealed class ConversionTests : IDisposable
   public void WarnsOnlyWhenAMapExceedsTheEngineLimits()
   {
     var build = new SchematicFile(820, 1, 1) { [0, 0, 0] = "minecraft:stone" };
-    var path = build.Save(Path.Combine(_dir, "long.schem"));
+    var path = build.Save(Path.Combine(Dir, "long.schem"));
     var log = new StringWriter();
     var original = Console.Out;
     Console.SetOut(log);
     try
     {
-      new Converter().Convert(path, Path.Combine(_dir, "map.vmf"), ConfigPath);
+      new Converter().Convert(path, Path.Combine(Dir, "map.vmf"), ConfigPath);
       Assert.Contains("too large for Garry's Mod", log.ToString());
       log.GetStringBuilder().Clear();
 
       Region.TryParse("0,0,0,799,0,0", out var region);
-      new Converter().Convert(path, Path.Combine(_dir, "map.vmf"), ConfigPath, region: region);
+      new Converter().Convert(path, Path.Combine(Dir, "map.vmf"), ConfigPath, region: region);
       Assert.DoesNotContain("Garry's Mod", log.ToString());
 
-      new Converter { Limits = new EngineLimits("Tiny", 16384, 3, 100) }.Convert(path, Path.Combine(_dir, "map.vmf"), ConfigPath, region: region);
+      new Converter { Limits = new EngineLimits("Tiny", 16384, 3, 100) }.Convert(path, Path.Combine(Dir, "map.vmf"), ConfigPath, region: region);
       Assert.Contains("7 brushes, Tiny allows about 3", log.ToString());
     }
     finally
