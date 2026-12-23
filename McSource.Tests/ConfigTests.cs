@@ -19,6 +19,10 @@ public class ConfigTests
   [InlineData("waxed_cut_copper_stairs", BlockType.Stairs, "cut_copper")]
   [InlineData("quartz_stairs", BlockType.Stairs, "quartz_block_side")]
   [InlineData("sandstone_slab", BlockType.Slab, "sandstone")]
+  [InlineData("smooth_sandstone_slab", BlockType.Slab, "sandstone_top")]
+  [InlineData("smooth_sandstone_stairs", BlockType.Stairs, "sandstone_top")]
+  [InlineData("smooth_red_sandstone_slab", BlockType.Slab, "red_sandstone_top")]
+  [InlineData("smooth_red_sandstone_stairs", BlockType.Stairs, "red_sandstone_top")]
   public void SlabsAndStairsGetTheTextureOfTheirMaterial(string id, BlockType type, string side)
   {
     var block = _textures.GetBlock("minecraft", id)!;

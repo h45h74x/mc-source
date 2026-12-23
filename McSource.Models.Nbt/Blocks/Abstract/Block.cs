@@ -240,9 +240,10 @@ namespace McSource.Models.Nbt.Blocks.Abstract
         case BlockType.Trapdoor:
           return new DetailBlock(parent, blockInfo, coordinates, config, blockEntity);
         case BlockType.Slab:
-          if (blockInfo.Properties.Any(p => p.Name == "type" && p.Value == "double"))
+          // A double slab is a full cube. Other types belong to mods, such as vertical slabs, whose shape is unknown.
+          if (blockInfo.Properties.Any(p => p.Name == "type" && p.Value != "top" && p.Value != "bottom"))
           {
-            break; // a full cube
+            break;
           }
 
           return new SlabBlock(parent, blockInfo, coordinates, config, blockEntity);

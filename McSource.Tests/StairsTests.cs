@@ -80,12 +80,15 @@ public sealed class StairsTests : ConversionTestBase
   [InlineData("sponge3", "top")]
   [InlineData("legacy", "bottom")]
   [InlineData("legacy", "top")]
-  public void RingsWithoutStoredShapeGetCorners(string format, string half)
+  // Before 1.13, structures store a shape that says nothing about the neighbors
+  [InlineData("structure", "bottom", "outer_right")]
+  [InlineData("structure", "top", "straight")]
+  public void RingsWithoutStoredShapeGetCorners(string format, string half, string? shape = null)
   {
     var stepLayer = half == "bottom" ? 1 : 0;
 
     // Facing the middle: one quarter at each corner, towards the middle
-    var outer = Cells(Convert(Ring(half, "south", "north", "east", "west"), format));
+    var outer = Cells(Convert(Ring(half, shape, "south", "north", "east", "west"), format));
     Assert.Equal("SE", Filled(outer, stepLayer, 0, 0, 3, 3));
     Assert.Equal("SW", Filled(outer, stepLayer, 2, 0, 3, 3));
     Assert.Equal("NE", Filled(outer, stepLayer, 0, 2, 3, 3));
@@ -93,7 +96,7 @@ public sealed class StairsTests : ConversionTestBase
     Assert.Equal("SE SW", Filled(outer, stepLayer, 1, 0, 3, 3));
 
     // Facing away: everything but the quarter towards the middle
-    var inner = Cells(Convert(Ring(half, "north", "south", "west", "east"), format));
+    var inner = Cells(Convert(Ring(half, shape, "north", "south", "west", "east"), format));
     Assert.Equal("NW NE SW", Filled(inner, stepLayer, 0, 0, 3, 3));
     Assert.Equal("NW NE SE", Filled(inner, stepLayer, 2, 0, 3, 3));
     Assert.Equal("NW SE SW", Filled(inner, stepLayer, 0, 2, 3, 3));
@@ -102,18 +105,28 @@ public sealed class StairsTests : ConversionTestBase
   }
 
   /// <summary>A 3x3 ring. The corners have the facing of the north or south side.</summary>
-  private static SchematicFile Ring(string half, string north, string south, string west, string east)
+  private static SchematicFile Ring(string half, string? shape, string north, string south, string west, string east)
   {
     var schematic = new SchematicFile(3, 1, 3);
     for (var x = 0; x < 3; x++)
     {
-      schematic[x, 0, 0] = Stairs(north, half);
-      schematic[x, 0, 2] = Stairs(south, half);
+      schematic[x, 0, 0] = Stairs(north, half, shape);
+      schematic[x, 0, 2] = Stairs(south, half, shape);
     }
 
-    schematic[0, 0, 1] = Stairs(west, half);
-    schematic[2, 0, 1] = Stairs(east, half);
+    schematic[0, 0, 1] = Stairs(west, half, shape);
+    schematic[2, 0, 1] = Stairs(east, half, shape);
     return schematic;
+  }
+
+  [Fact]
+  public void AStructureSinceMinecraft113KeepsItsStoredShape()
+  {
+    var block = "minecraft:oak_stairs[facing=north,half=bottom,shape=outer_left,waterlogged=false]";
+
+    var cells = Cells(Convert(new SchematicFile(1, 1, 1) {[0, 0, 0] = block}, "structure"));
+
+    Assert.Equal("NW", Filled(cells, 1));
   }
 
   [Theory]

@@ -77,9 +77,34 @@ namespace McSource.Models.Nbt.Structs
       if (properties != null)
       {
         info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();
+        info.Modernize();
       }
 
       return info;
+    }
+
+    /// <summary>
+    /// Translates the slab and stair states from before Minecraft 1.13, which structure files still hold
+    /// </summary>
+    private void Modernize()
+    {
+      var properties = Properties.ToDictionary(p => p.Name, p => p.Value);
+      if (Id == "double_stone_slab" || Id == "double_wooden_slab" || Id == "purpur_double_slab")
+      {
+        properties["type"] = "double"; // "double_stone_slab2" needs nothing, its name already makes it a full cube
+      }
+      else if (Id.EndsWith("_slab", StringComparison.Ordinal) && !properties.ContainsKey("type") && properties.TryGetValue("half", out var half))
+      {
+        properties["type"] = half;
+      }
+
+      // Stairs since 1.13 have "waterlogged". Without it, the shape says nothing about the neighbors, drop it to calculate it.
+      if (properties.ContainsKey("half") && !properties.ContainsKey("waterlogged"))
+      {
+        properties.Remove("shape");
+      }
+
+      Properties = properties.Select(p => new Property(p.Key, p.Value)).ToArray();
     }
 
     public string ToPath() => $"{Namespace}/{Id}";

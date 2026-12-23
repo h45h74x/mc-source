@@ -116,8 +116,17 @@ public sealed class SchematicFile
   private static NbtCompound Position(string name, int x, int y, int z) =>
     new(name) { new NbtInt("x", x), new NbtInt("y", y), new NbtInt("z", z) };
 
-  private static NbtCompound State(string block) =>
-    new() { new NbtString("Name", block), new NbtCompound("Properties") { new NbtString("some", "value") } };
+  /// <summary>A block without its own properties gets one that means nothing</summary>
+  private static NbtCompound State(string block)
+  {
+    var parts = block.TrimEnd(']').Split('[');
+    var properties = (parts.Length > 1 ? parts[1] : "some=value").Split(',').Select(p => p.Split('='));
+    return new()
+    {
+      new NbtString("Name", parts[0]),
+      new NbtCompound("Properties", properties.Select(p => new NbtString(p[0], p[1])))
+    };
+  }
 
   private static readonly Dictionary<string, (byte Id, byte Data)> LegacyIds = new()
   {
