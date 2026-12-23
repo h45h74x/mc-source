@@ -676,31 +676,15 @@ textures:
           side: stone_slab_side
           top: stone_slab_top
     smooth_sandstone:
-      texture:
-        sides:
-          bottom: sandstone_bottom
-          sides: cut_sandstone
-          top: sandstone_top
+      texture: sandstone_top
     smooth_sandstone_slab:
       type: slab
-      texture:
-        sides:
-          bottom: sandstone_bottom
-          sides: cut_sandstone
-          top: sandstone_top
+      texture: sandstone_top
     smooth_red_sandstone:
-      texture:
-        sides:
-          bottom: red_sandstone_bottom
-          sides: cut_red_sandstone
-          top: red_sandstone_top
+      texture: red_sandstone_top
     smooth_red_sandstone_slab:
       type: slab
-      texture:
-        sides:
-          bottom: red_sandstone_bottom
-          sides: cut_red_sandstone
-          top: red_sandstone_top
+      texture: red_sandstone_top
     spawner:
       texture: mob_spawner
     spruce_door:

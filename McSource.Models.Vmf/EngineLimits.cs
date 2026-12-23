@@ -13,7 +13,7 @@ namespace McSource.Models.Vmf
     // PlayerSpawn hooks run before the gamemode and player class spawn code, so the zero timer lets ours win.
     // The loop covers players who joined before the map entity ran.
     private const string GarrysModStepHeight =
-      "local function f(p) timer.Simple(0, function() if IsValid(p) then p:SetStepSize(20) end end) end " +
+      "local function f(p) timer.Simple(0, function() if IsValid(p) and p:GetStepSize() < 20 then p:SetStepSize(20) end end) end " +
       "hook.Add([[PlayerSpawn]], [[McSourceStepSize]], f) for _, p in ipairs(player.GetAll()) do f(p) end";
 
     // Counts are those of the classic Source 2013 compiler. Garry's Mod may allow more, so exceeding them only warns.

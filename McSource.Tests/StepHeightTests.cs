@@ -18,7 +18,7 @@ public sealed class StepHeightTests : ConversionTestBase
     var script = Assert.Single(Scripts(Convert(Build("minecraft:oak_fence"), format)));
 
     Assert.Equal("1", script["spawnflags"]); // the indexer also fails on a duplicate key
-    Assert.Contains("SetStepSize(20)", script["Code"]);
+    Assert.Contains("p:GetStepSize() < 20 then p:SetStepSize(20)", script["Code"]); // never lowers it
     Assert.DoesNotContain('"', script["Code"]);
     Assert.True(script["Code"].Length < 1024, "vbsp limits a value to MAX_VALUE");
   }

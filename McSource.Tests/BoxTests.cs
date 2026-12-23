@@ -1,10 +1,9 @@
-using McSource.Core;
 using McSource.Models.Nbt;
 
 namespace McSource.Tests;
 
 /// <summary>Merging of the boxes that detail blocks are built of.</summary>
-public sealed class BoxTests
+public sealed class BoxTests : ConversionTestBase
 {
   private static Box Cube(int x, int y, int z, int height = 40) =>
     new(new Coordinates(x * 40, y * 40, z * 40), new Coordinates((x + 1) * 40, y * 40 + height, (z + 1) * 40));
@@ -66,21 +65,6 @@ public sealed class BoxTests
   }
 
   /// <summary>Converts the build and returns the brushes of its func_detail entities.</summary>
-  private static List<VmfFile.Node> Details(SchematicFile build)
-  {
-    var dir = Directory.CreateTempSubdirectory("mcsource-tests").FullName;
-    try
-    {
-      var input = build.Save(Path.Combine(dir, "build.schem"));
-      var output = Path.Combine(dir, "map.vmf");
-      Assert.True(new Converter().Convert(input, output, Path.Combine(AppContext.BaseDirectory, "config.yml")));
-      var vmf = new VmfFile(output);
-      vmf.AssertCompilable();
-      return vmf.Root.All("entity").Where(e => e["classname"] == "func_detail").SelectMany(e => e.All("solid")).ToList();
-    }
-    finally
-    {
-      Directory.Delete(dir, true);
-    }
-  }
+  private List<VmfFile.Node> Details(SchematicFile build) =>
+    Convert(build).Root.All("entity").Where(e => e["classname"] == "func_detail").SelectMany(e => e.All("solid")).ToList();
 }

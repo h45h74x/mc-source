@@ -64,10 +64,10 @@ Bug to fix with it: the documentation and 20 entries use `sides:` for the four s
 `EngineLimits` gets an optional map script, set for `GarrysMod`. `Converter` adds it as `lua_run` (`spawnflags` 1, key `Code`) if the map has brush entities. `Entity.ToVmf` writes a fixed `spawnflags` 0 today; let `Properties` override it, without a duplicate key.
 
 ```
-local function f(p) timer.Simple(0, function() if IsValid(p) then p:SetStepSize(20) end end) end hook.Add([[PlayerSpawn]], [[McSourceStepSize]], f) for _, p in ipairs(player.GetAll()) do f(p) end
+local function f(p) timer.Simple(0, function() if IsValid(p) and p:GetStepSize() < 20 then p:SetStepSize(20) end end) end hook.Add([[PlayerSpawn]], [[McSourceStepSize]], f) for _, p in ipairs(player.GetAll()) do f(p) end
 ```
 
-The timer sets the value after the gamemode and player class code, which runs after the hook. The loop covers players who are already in the game. No double quotes: they break a VMF. The step height is networked, so client prediction agrees.
+The script only raises the value, so a gamemode with a larger step height keeps it. The timer sets the value after the gamemode and player class code, which runs after the hook. The loop covers players who are already in the game. No double quotes: they break a VMF. The step height is networked, so client prediction agrees.
 
 ## Expected brush counts
 

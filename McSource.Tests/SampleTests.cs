@@ -87,6 +87,7 @@ public sealed class SampleTests
     }
 
     _log.WriteLine($"{total - wrong.Count} of {total} stairs match");
+    Assert.True(total > 0 || !Samples().Any(), "no stair was compared");
     Assert.Empty(wrong);
   }
 
