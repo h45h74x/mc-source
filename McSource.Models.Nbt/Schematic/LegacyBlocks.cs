@@ -32,7 +32,7 @@ namespace McSource.Models.Nbt.Schematic
     public static BlockInfo? Find(string name, IDictionary<string, string> properties) =>
       Names.TryGetValue(name, out var states)
         ? states
-          .Where(s => s.Old.Properties.All(p => properties.TryGetValue(p.Name, out var value) && value == p.Value))
+          .Where(s => s.Old.Properties.All(p => properties.TryGetValue(p.Name, out var value) ? value == p.Value : p.Value.Length == 0))
           .OrderByDescending(s => s.Old.Properties.Count)
           .Select(s => s.Block)
           .FirstOrDefault()
