@@ -35,6 +35,8 @@ A prototype gave the stored value for all 4070 stairs in the seven samples of 1.
 
 Remove `shape=` from `legacy-blocks.txt`: it says `outer_right` for all oak stairs and `straight` for all others. At the edge of a region the neighbors are missing, so a corner there can become straight.
 
+Structure files of 1.12 store a `shape`, but its value does not match the neighbors. A stair state with `half` and without `waterlogged` therefore loses its `shape` when it is read, and the converter calculates it.
+
 ## func_detail, not world brushes
 
 - World brushes split the visibility leaves. Hundreds of half blocks would make VVIS slow and create many small leaves.
