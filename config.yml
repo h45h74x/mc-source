@@ -364,9 +364,6 @@ textures:
           top: endframe_top
     end_stone_bricks:
       texture: end_bricks
-    end_stone_bricks_slab:
-      type: slab
-      texture: end_bricks
     farmland:
       texture:
         stages:
@@ -500,18 +497,12 @@ textures:
       texture: cobblestone_mossy
     mossy_stone_bricks:
       texture: stonebrick_mossy
-    mossy_stone_bricks_slab:
-      type: slab
-      texture: stonebrick_mossy
     mycelium:
       texture:
         sides:
           side: mycelium_side
           top: mycelium_top
     nether_bricks:
-      texture: nether_brick
-    nether_bricks_slab:
-      type: slab
       texture: nether_brick
     nether_portal:
       texture: portal
@@ -622,9 +613,6 @@ textures:
       translucent: true
       texture: mushroom_red
     red_nether_bricks:
-      texture: red_nether_brick
-    red_nether_bricks_slab:
-      type: slab
       texture: red_nether_brick
     red_sandstone:
       texture:
@@ -743,9 +731,6 @@ textures:
     stone_brick_stairs:
       type: stairs
       texture: stone_bricks
-    stone_bricks_slab:
-      type: slab
-      texture: stone_bricks
     stone_slab:
       type: slab
       texture: stone
@@ -835,3 +820,20 @@ textures:
     trapped_chest: 
       texture: oak_planks
     
+    # Slabs whose material the name rule cannot find (see McSource.Models.Config/README.md)
+    bamboo_slab: { type: slab, texture: bamboo_planks }
+    cherry_slab: { type: slab, texture: cherry_planks }
+    crimson_slab: { type: slab, texture: crimson_planks }
+    mangrove_slab: { type: slab, texture: mangrove_planks }
+    pale_oak_slab: { type: slab, texture: pale_oak_planks }
+    poplar_slab: { type: slab, texture: poplar_planks }
+    warped_slab: { type: slab, texture: warped_planks }
+    petrified_oak_slab: { type: slab, texture: oak_planks }
+    purpur_slab: { type: slab, texture: purpur_block }
+    smooth_quartz_slab: { type: slab, texture: quartz_block_bottom }
+    blackstone_slab: { type: slab, texture: { sides: { side: blackstone, top: blackstone_top, bottom: blackstone_top } } }
+    cut_red_sandstone_slab: { type: slab, texture: { sides: { side: cut_red_sandstone, top: red_sandstone_top, bottom: red_sandstone_top } } }
+    waxed_cut_copper_slab: { type: slab, texture: cut_copper }
+    waxed_exposed_cut_copper_slab: { type: slab, texture: exposed_cut_copper }
+    waxed_weathered_cut_copper_slab: { type: slab, texture: weathered_cut_copper }
+    waxed_oxidized_cut_copper_slab: { type: slab, texture: oxidized_cut_copper }

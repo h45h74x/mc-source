@@ -109,17 +109,8 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       Dimensions = dimensions;
     }
 
-    private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info)
-    {
-      if (!config.Textures.Namespaces.TryGetValue(info.Namespace, out var ns))
-      {
-        return default;
-      }
-
-      return !ns.Blocks.TryGetValue(info.Id, out var block)
-        ? default
-        : block;
-    }
+    private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info) =>
+      config.Textures.GetBlock(info.Namespace, info.Id);
 
     public IDictionary<McDirection3D, Block?> GetNeighbors() =>
       new Dictionary<McDirection3D, Block?>(6)
