@@ -23,7 +23,7 @@ Each task is one commit and leaves `dotnet test mc-source.sln` green. Copy or li
   - Accept: all 40 combinations fill the cells of the table in `spec.md`; write that table into the test. Straight rows of 5 are two brushes for each facing. Without `shape`, a square ring of stairs gets four outer corners, and an inner ring four inner ones; test each half, also through the `legacy` format.
   - Accept: in the samples, the calculated shape equals the stored one for every stair away from the region edge.
   - Also map the old ids `43:0`, `44:0` and `44:8` to `smooth_stone_slab`, their real look.
-- [ ] **T6 [P] Step height.** D1 is option A. `EngineLimits.cs`, `Converter.cs`, `Entity.cs`, one test.
+- [x] **T6 [P] Step height.** D1 is option A. `EngineLimits.cs`, `Converter.cs`, `Entity.cs`, one test.
   - Accept: a map with a slab has exactly one `lua_run` with `spawnflags` 1 and no double quote in its code. A map without brush entities, or a profile without a script, has none.
 
 T4 and T5 both add a case to `Block.Create`; merge T4 first.
