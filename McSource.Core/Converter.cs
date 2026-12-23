@@ -54,6 +54,7 @@ namespace McSource.Core
       try
       {
         var map = schematic.ToModel();
+        AddMapScript(map);
         foreach (var problem in Limits.Check(map))
         {
           Log.Warning(problem);
@@ -75,6 +76,21 @@ namespace McSource.Core
       
       Log.Info($"Successfully created vmf file '{outputPath}'");
       return true;
+    }
+
+    private void AddMapScript(Map map)
+    {
+      if (Limits.MapScript == null || map.Entities.All(e => e.Solid == null))
+      {
+        return;
+      }
+
+      // At the spawn point, so that the point entity is inside the map
+      map.Entities.Add(new Entity(map, "lua_run")
+      {
+        Origin = map.Entities.First(e => e.ClassName == "info_player_start").Origin,
+        Properties = {["spawnflags"] = "1", ["Code"] = Limits.MapScript} // 1: run on map load
+      });
     }
 
     /// <summary>
