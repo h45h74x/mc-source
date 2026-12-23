@@ -1,5 +1,7 @@
 ﻿# Map markers
 
+> Not implemented yet: signs are read from the schematic, but no entities are created from them.
+
 Map markers can be made by placing signs in the minecraft world. The first line must always contain `[mcsource]`, whilst
 the second line contains the name of the entity to place.
 

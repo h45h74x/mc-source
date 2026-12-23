@@ -32,10 +32,6 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     public string Part { get; private set; } = "default";
     public string Stage { get; private set; } = "default";
 
-#if DEBUG
-    public static ICollection<string> MissingTextures = new List<string>();
-#endif
-
     /// <summary>
     /// Reference to the parent block group this instance is attached to. Null if not part of a block group.
     /// </summary>
@@ -232,17 +228,7 @@ namespace McSource.Models.Nbt.Blocks.Abstract
 
     protected virtual Face.Face GetFace(McDirection3D pos)
     {
-      var path = GetTexturePath(pos);
-
-#if DEBUG
-      var fullPath = @"C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\garrysmod\materials\" + path.Replace("/", "\\");
-      if (!File.Exists(fullPath + ".vmt") || !File.Exists(fullPath + ".vtf"))
-      {
-        MissingTextures.Add(path);
-      }
-#endif
-
-      return new SolidFace(this, pos, path);
+      return new SolidFace(this, pos, GetTexturePath(pos));
     }
 
     #region Static Methods

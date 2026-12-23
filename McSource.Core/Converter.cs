@@ -1,22 +1,30 @@
 using System;
+using System.IO;
+using System.Linq;
 using fNbt;
 using McSource.Logging;
-using McSource.Models.Config;
 using McSource.Models.Nbt.Schematic;
+using McSource.Models.Vmf;
+using Config = McSource.Models.Config.Config;
 
 namespace McSource.Core
 {
   public class Converter
   {
-    public void Convert(string schematicPath, string outputPath)
+    /// <summary>
+    /// Converts a schematic file to a .vmf file. Problems are logged.
+    /// </summary>
+    /// <param name="materialsPath">Game "materials" folder. If set, textures missing from it are reported.</param>
+    /// <returns>Whether the map was written</returns>
+    public bool Convert(string schematicPath, string outputPath, string configPath, string? materialsPath = null)
     {
       ISchematic? schematic = null;
       
-      var config = Config.FromFile(@"C:\Users\Simon\mc-source\mc-source\config.yml");
+      var config = Config.FromFile(configPath);
       if (config == null)
       {
         Log.Error("Could not load config");
-        return;
+        return false;
       }
       
       try
@@ -28,26 +36,48 @@ namespace McSource.Core
       catch (Exception e)
       {
         Log.Error("Could not read schematic file", e);
-        return;
+        return false;
       }
 
       if (schematic == null)
       {
         Log.Error("Could not read schematic file");
-        return;
+        return false;
       }
 
       try
       {
-        schematic.ToModel().ToFile(outputPath);
+        var map = schematic.ToModel();
+        if (materialsPath != null)
+        {
+          LogMissingTextures(map, materialsPath);
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
+        map.ToFile(outputPath);
       }
       catch (Exception e)
       {
         Log.Error("Could not serialize map to file", e);
-        return;
+        return false;
       }
       
       Log.Info($"Successfully created vmf file '{outputPath}'");
+      return true;
+    }
+
+    private static void LogMissingTextures(Map map, string materialsPath)
+    {
+      var missing = map.World.Solids.Concat(map.Entities.Select(e => e.Solid))
+        .SelectMany(solid => solid.Sides)
+        .Select(side => side.Material)
+        .Distinct()
+        .Where(m => !m.StartsWith("tools/") && !File.Exists(Path.Combine(materialsPath, m + ".vmt")));
+
+      foreach (var material in missing)
+      {
+        Log.Warning($"Texture file does not exist: '{material}'");
+      }
     }
   }
 }
