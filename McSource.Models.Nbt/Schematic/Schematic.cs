@@ -24,7 +24,14 @@ namespace McSource.Models.Nbt.Schematic
     /// </summary>
     private const int Headroom = 2;
 
-    private readonly Region? _region;
+    // shortcut: every block is an object of about 300 bytes, store palette indices to raise this
+    private const int MaxVolume = 32_000_000;
+
+    /// <summary>
+    /// Part of the source to load, null for everything
+    /// </summary>
+    protected Region? Selection { get; }
+
     private Coordinates _origin;
 
     public Config.Config Config { get; }
@@ -42,7 +49,7 @@ namespace McSource.Models.Nbt.Schematic
 
     protected Schematic(Config.Config config, T src, Region? region = null) : this(config)
     {
-      _region = region;
+      Selection = region;
       Load(src);
     }
 
@@ -91,19 +98,33 @@ namespace McSource.Models.Nbt.Schematic
     /// </summary>
     protected void Initialize(int width, int height, int length)
     {
-      var max = new Coordinates(width - 1, height - 1, length - 1);
-      if (_region != null)
+      Initialize(new Coordinates(0, 0, 0), new Coordinates(width - 1, height - 1, length - 1));
+    }
+
+    /// <summary>
+    /// Allocates the blocks for a source that spans the given corners, or for the selected region of it
+    /// </summary>
+    protected void Initialize(Coordinates min, Coordinates max)
+    {
+      var bounds = new Region(min, max);
+      _origin = min;
+      if (Selection != null)
       {
-        _origin = new Coordinates(Math.Max(0, _region.Min.X), Math.Max(0, _region.Min.Y), Math.Max(0, _region.Min.Z));
-        max = new Coordinates(Math.Min(max.X, _region.Max.X), Math.Min(max.Y, _region.Max.Y), Math.Min(max.Z, _region.Max.Z));
+        _origin = new Coordinates(Math.Max(min.X, Selection.Min.X), Math.Max(min.Y, Selection.Min.Y), Math.Max(min.Z, Selection.Min.Z));
+        max = new Coordinates(Math.Min(max.X, Selection.Max.X), Math.Min(max.Y, Selection.Max.Y), Math.Min(max.Z, Selection.Max.Z));
       }
 
       if (max.X < _origin.X || max.Y < _origin.Y || max.Z < _origin.Z)
       {
-        throw new ArgumentException($"No blocks to convert: the size is {width}x{height}x{length}, the region is {_region?.ToString() ?? "not set"}");
+        throw new ArgumentException($"No blocks to convert: the build spans {bounds}, the region is {Selection?.ToString() ?? "not set"}");
       }
 
       Dimensions = new Dimensions3D(max.X - _origin.X + 1, max.Y - _origin.Y + 1 + Headroom, max.Z - _origin.Z + 1);
+      if ((long) Dimensions.DX * Dimensions.DY * Dimensions.DZ > MaxVolume)
+      {
+        throw new ArgumentException($"The build is too big to convert at once ({Dimensions}). Choose a smaller region.");
+      }
+
       Offset = new Coordinates(-(Dimensions.DX / 2), -(Dimensions.DY / 2), -(Dimensions.DZ / 2));
       Blocks = new Block[Dimensions.DX, Dimensions.DY, Dimensions.DZ];
 

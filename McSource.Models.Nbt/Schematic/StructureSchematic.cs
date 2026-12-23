@@ -21,7 +21,7 @@ namespace McSource.Models.Nbt.Schematic
 
       // Structures with random variants have several palettes, the first is as good as any
       var paletteTag = rootTag.Get<NbtList>("palette") ?? (NbtList) Require<NbtList>(rootTag, "palettes")[0];
-      var palette = paletteTag.Select(state => BlockInfo.FromTag((NbtCompound) state)).ToArray();
+      var palette = paletteTag.Select(state => BlockInfo.FromTag(state)).ToArray();
 
       foreach (var block in Require<NbtList>(rootTag, "blocks").Cast<NbtCompound>())
       {

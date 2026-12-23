@@ -12,4 +12,8 @@
       <ProjectReference Include="..\McSource.Models.Vmf\McSource.Models.Vmf.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <EmbeddedResource Include="Schematic\legacy-blocks.txt" LogicalName="legacy-blocks.txt" />
+    </ItemGroup>
+
 </Project>

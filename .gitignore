@@ -4,3 +4,6 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 /dist/
+/samples/*
+!/samples/fetch.sh
+!/samples/sources.tsv

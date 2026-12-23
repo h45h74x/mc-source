@@ -119,6 +119,110 @@ public sealed class SchematicFile
   private static NbtCompound State(string block) =>
     new() { new NbtString("Name", block), new NbtCompound("Properties") { new NbtString("some", "value") } };
 
+  private static readonly Dictionary<string, (byte Id, byte Data)> LegacyIds = new()
+  {
+    ["minecraft:air"] = (0, 0), ["minecraft:stone"] = (1, 0), ["minecraft:cobblestone"] = (4, 0),
+    ["minecraft:oak_planks"] = (5, 0), ["minecraft:oak_slab"] = (126, 0)
+  };
+
+  public string SaveLegacy(string path)
+  {
+    var blocks = (from y in Enumerable.Range(0, Height) from z in Enumerable.Range(0, Length) from x in Enumerable.Range(0, Width)
+      select LegacyIds[this[x, y, z]]).ToArray();
+    new NbtFile(new NbtCompound("Schematic")
+    {
+      new NbtShort("Width", (short) Width),
+      new NbtShort("Height", (short) Height),
+      new NbtShort("Length", (short) Length),
+      new NbtString("Materials", "Alpha"),
+      new NbtByteArray("Blocks", blocks.Select(b => b.Id).ToArray()),
+      new NbtByteArray("Data", blocks.Select(b => b.Data).ToArray())
+    }).SaveToFile(path, NbtCompression.GZip);
+    return path;
+  }
+
+  /// <summary>
+  /// Writes a world folder with the build's lowest corner at the given position, in the layout of a Minecraft version
+  /// </summary>
+  public string SaveWorld(string path, int version, int originX, int originY, int originZ)
+  {
+    var folder = Path.Combine(path, version >= 26 ? "dimensions/minecraft/overworld/region" : "region");
+    Directory.CreateDirectory(folder);
+    File.WriteAllText(Path.Combine(path, "level.dat"), "");
+
+    var chunks = (from x in Enumerable.Range(originX, Width) from z in Enumerable.Range(originZ, Length) select (X: x >> 4, Z: z >> 4)).Distinct();
+    foreach (var region in chunks.GroupBy(c => (X: c.X >> 5, Z: c.Z >> 5)))
+    {
+      using var file = File.Create(Path.Combine(folder, $"r.{region.Key.X}.{region.Key.Z}.mca"));
+      file.SetLength(8192);
+      foreach (var (x, z) in region)
+      {
+        var data = new NbtFile(Chunk(x, z)).SaveToBuffer(NbtCompression.ZLib);
+        var sector = (int) (file.Length / 4096);
+        file.Position = 4 * ((x & 31) + (z & 31) * 32);
+        file.Write([(byte) (sector >> 16), (byte) (sector >> 8), (byte) sector, (byte) (data.Length / 4096 + 1)]);
+        file.Position = sector * 4096;
+        var length = data.Length + 1;
+        file.Write([(byte) (length >> 24), (byte) (length >> 16), (byte) (length >> 8), (byte) length, 2]);
+        file.Write(data);
+        file.SetLength((file.Length + 4095) / 4096 * 4096);
+      }
+    }
+
+    return path;
+
+    NbtCompound Chunk(int chunkX, int chunkZ)
+    {
+      var sections = new NbtList(version >= 18 ? "sections" : "Sections", NbtTagType.Compound);
+      for (var sectionY = originY >> 4; sectionY <= originY + Height - 1 >> 4; sectionY++)
+      {
+        var blocks = Enumerable.Range(0, 4096).Select(i =>
+        {
+          var (x, y, z) = (chunkX * 16 + i % 16 - originX, sectionY * 16 + i / 256 - originY, chunkZ * 16 + i / 16 % 16 - originZ);
+          return x >= 0 && y >= 0 && z >= 0 && x < Width && y < Height && z < Length ? this[x, y, z] : "minecraft:air";
+        }).ToArray();
+        var section = new NbtCompound { new NbtByte("Y", (byte) sectionY) };
+        if (version <= 12)
+        {
+          section.Add(new NbtByteArray("Blocks", blocks.Select(b => LegacyIds[b].Id).ToArray()));
+          section.Add(new NbtByteArray("Data", new byte[2048]));
+        }
+        else
+        {
+          // 17 or more kinds of blocks need 5 bits each, which do not fit evenly into a long
+          var names = Enumerable.Range(0, 16).Select(i => $"minecraft:unused_{i}").Concat(blocks.Distinct()).ToList();
+          var palette = new NbtList(version >= 18 ? "palette" : "Palette", names.Select(name => version >= 26 ? State26(name) : State(name)));
+          var data = new NbtLongArray(version >= 18 ? "data" : "BlockStates", Pack(blocks.Select(b => names.IndexOf(b)), version <= 15));
+          if (version >= 18)
+          {
+            section.Add(new NbtCompound("block_states") { palette, data });
+          }
+          else
+          {
+            section.Add(palette);
+            section.Add(data);
+          }
+        }
+
+        sections.Add(section);
+      }
+
+      return version >= 18 ? new NbtCompound("") { sections } : new NbtCompound("") { new NbtCompound("Level") { sections } };
+    }
+
+    static long[] Pack(IEnumerable<int> values, bool spans)
+    {
+      var bits = values.SelectMany(v => Enumerable.Range(0, 5).Select(bit => (v >> bit & 1) == 1));
+      var longs = spans ? bits.Chunk(64) : bits.Chunk(60);
+      return longs.Select(word => word.Select((bit, i) => bit ? 1L << i : 0).Aggregate(0L, (a, b) => a | b)).ToArray();
+    }
+  }
+
+  /// <summary>The notations of 26.3: a bare name in a list with other kinds of tags, or renamed tags</summary>
+  private static NbtCompound State26(string block) => block == "minecraft:stone"
+    ? new() { new NbtString("", block) }
+    : new() { new NbtString("id", block), new NbtCompound("properties") { new NbtString("some", "value") } };
+
   public string SaveStructure(string path)
   {
     var names = new List<string>();

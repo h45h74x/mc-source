@@ -23,10 +23,10 @@ Mc-Source can be run with multiple command line arguments:
 
 | Argument | Default | Description | Example |
 |-|-|-|-|
-| `<schematic>` | required | Schematic to convert | `my-build.schem` |
+| `<schematic or world>` | required | Schematic, or world folder or `.zip` | `my-build.schem` |
 | `-o`, `--output` | next to the schematic | Map file to write | `-o maps/my-build.vmf` |
 | `-c`, `--config` | `config.yml` next to the program | Block and texture configuration | `-c modded.yml` |
-| `-r`, `--region` | everything | Convert only the box between two corners, both included. Counted in blocks from the lowest corner of the schematic, which is `0,0,0` | `-r 0,0,0,63,40,63` |
+| `-r`, `--region` | everything | Convert only the box between two corners, both included. Counted in blocks from the lowest corner of the schematic, which is `0,0,0`. Required for worlds, in the coordinates that F3 shows in the game | `-r 0,0,0,63,40,63` |
 | `--check-missing-textures` | off | Report textures that do not exist in this game `materials` folder | `--check-missing-textures "C:\GarrysMod\garrysmod\materials"` |
 | `-h`, `--help` | | Show the help | |
 
@@ -46,8 +46,18 @@ Below you can find information about supported source files, including the progr
 | 1.15.+ (tested) | [Sponge Schematic Specification](https://github.com/SpongePowered/Schematic-Specification) v1, v2 and v3 | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
 | 1.13+ | [Litematica](https://github.com/maruohon/litematica) | `.litematic` | Litematica |
 | 1.13+ | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
+| up to 1.12 | [Schematic](https://minecraft.wiki/w/Schematic_file_format) | `.schematic` | Schematica, MCEdit, old WorldEdit |
+| 1.2+ (tested with 1.8 to 26.3) | Java Edition world | folder, `.zip` | Minecraft |
 
-Old `.schematic` files from before Minecraft 1.13 are not supported yet. Load them with a current WorldEdit and save them again.
+Plants, redstone dust and other thin blocks are left out for now, stairs and slabs become full cubes.
+
+To convert part of a world, note the coordinates of two opposite corners in the game (F3) and pass them as region:
+
+```
+mc-source ~/.minecraft/saves/MyWorld --region -50,60,-50,50,120,50
+```
+
+This reads the Overworld. For another dimension, pass its folder inside the world.
 
 
 ## :hammer_and_wrench: Building from source
@@ -60,6 +70,8 @@ cd mc-source
 dotnet test mc-source.sln
 dotnet run --project McSource.Core.Cli -- my-build.schem
 ```
+
+Run `samples/fetch.sh` once to also test with real Minecraft files. Their sources are listed in [samples/sources.tsv](./samples/sources.tsv).
 
 `./package.sh 0.1.0` builds the release packages into `dist/`. Pushing a tag such as `v0.1.0` publishes them as a GitHub release.
 

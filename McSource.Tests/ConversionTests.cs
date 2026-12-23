@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using McSource.Core;
 using McSource.Models.Nbt;
 using McSource.Models.Vmf;
@@ -17,8 +18,17 @@ public sealed class ConversionTests : IDisposable
   {
     var input = Path.Combine(_dir, "build");
     var output = Path.Combine(_dir, "map.vmf");
+    if (format.StartsWith("world"))
+    {
+      // Crosses the borders of chunks, sections and region files
+      schematic.SaveWorld(input, int.Parse(format[5..]), -3, 14, -2);
+      Region.TryParse($"-3,14,-2,{schematic.Width - 4},{schematic.Height + 13},{schematic.Length - 3}", out region);
+    }
+
     _ = format switch
     {
+      var world when world.StartsWith("world") => input,
+      "legacy" => schematic.SaveLegacy(input),
       "litematica" => schematic.SaveLitematica(input),
       "structure" => schematic.SaveStructure(input),
       _ => schematic.Save(input, format[^1] - '0')
@@ -50,6 +60,12 @@ public sealed class ConversionTests : IDisposable
   [InlineData("sponge3")]
   [InlineData("litematica")]
   [InlineData("structure")]
+  [InlineData("legacy")]
+  [InlineData("world12")]
+  [InlineData("world13")]
+  [InlineData("world16")]
+  [InlineData("world18")]
+  [InlineData("world26")]
   public void EveryVisibleBlockEndsUpInItsPlace(string format)
   {
     var build = RandomBuild();
@@ -159,6 +175,34 @@ public sealed class ConversionTests : IDisposable
     Region.TryParse("10,0,0,12,0,0", out var region);
     var input = new SchematicFile(5, 1, 5).Save(Path.Combine(_dir, "build.schem"));
     Assert.False(new Converter().Convert(input, Path.Combine(_dir, "map.vmf"), ConfigPath, region: region));
+  }
+
+  [Fact]
+  public void ReadsZippedWorldsBelowSeaLevelButNotOtherDimensions()
+  {
+    var stone = new SchematicFile(2, 2, 2) { [0, 0, 0] = "minecraft:stone" };
+    stone.SaveWorld(Path.Combine(_dir, "zip", "My.World"), 18, 0, -40, 0);
+    new SchematicFile(2, 2, 2) { [0, 0, 0] = "minecraft:dirt" }.SaveWorld(Path.Combine(_dir, "zip", "My.World", "DIM1"), 18, 0, -40, 0);
+    var zip = Path.Combine(_dir, "world.zip");
+    ZipFile.CreateFromDirectory(Path.Combine(_dir, "zip"), zip);
+
+    Region.TryParse("0,-40,0,1,-39,1", out var region);
+    foreach (var input in new[] { zip, Path.Combine(_dir, "zip", "My.World"), Path.Combine(_dir, "zip", "My.World", "level.dat") })
+    {
+      var output = Path.Combine(_dir, "map.vmf");
+      Assert.True(new Converter().Convert(input, output, ConfigPath, region: region));
+      var material = Assert.Single(new VmfFile(output).Solids.Select(s => s.All("side").First()["material"]), m => m != "tools/toolsskybox");
+      Assert.Equal("minecraft/stone", material);
+    }
+  }
+
+  [Fact]
+  public void WorldsNeedARegionThatExists()
+  {
+    var world = new SchematicFile(2, 2, 2).SaveWorld(Path.Combine(_dir, "world"), 18, 0, 0, 0);
+    Region.TryParse("5000,0,5000,5010,10,5010", out var nowhere);
+    Assert.False(new Converter().Convert(world, Path.Combine(_dir, "map.vmf"), ConfigPath));
+    Assert.False(new Converter().Convert(world, Path.Combine(_dir, "map.vmf"), ConfigPath, region: nowhere));
   }
 
   [Theory]

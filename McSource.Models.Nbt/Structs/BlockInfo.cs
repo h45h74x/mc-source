@@ -57,10 +57,23 @@ namespace McSource.Models.Nbt.Structs
     /// <summary>
     /// Reads the block state notation Minecraft uses in its own files
     /// </summary>
-    public static BlockInfo FromTag(NbtCompound tag)
+    public static BlockInfo FromTag(NbtTag tag)
     {
-      var info = FromString(tag.Get<NbtString>("Name")!.Value);
-      var properties = tag.Get<NbtCompound>("Properties");
+      // Since 26.3, a block without properties can be just its name. In a list with other kinds of tags, that is wrapped in a nameless tag.
+      if (tag is NbtCompound {Count: 1} wrapper && wrapper.Contains(""))
+      {
+        tag = wrapper[""]!;
+      }
+
+      if (tag is NbtString name)
+      {
+        return FromString(name.Value);
+      }
+
+      // 26.3 also renamed these
+      var state = (NbtCompound) tag;
+      var info = FromString((state.Get<NbtString>("id") ?? state.Get<NbtString>("Name"))!.Value);
+      var properties = state.Get<NbtCompound>("properties") ?? state.Get<NbtCompound>("Properties");
       if (properties != null)
       {
         info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();

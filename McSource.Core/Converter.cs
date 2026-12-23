@@ -19,10 +19,10 @@ namespace McSource.Core
     public EngineLimits Limits { get; set; } = EngineLimits.GarrysMod;
 
     /// <summary>
-    /// Converts a schematic file (Sponge, Litematica or Minecraft structure) to a .vmf file. Problems are logged.
+    /// Converts a schematic file (Sponge, Litematica, Minecraft structure, old Schematica) or a Minecraft world to a .vmf file. Problems are logged.
     /// </summary>
     /// <param name="materialsPath">Game "materials" folder. If set, textures missing from it are reported.</param>
-    /// <param name="region">Part of the schematic to convert, relative to its lowest corner. Default: everything.</param>
+    /// <param name="region">Part of the schematic to convert, relative to its lowest corner. Default: everything. Required for worlds, in world coordinates.</param>
     /// <returns>Whether the map was written</returns>
     public bool Convert(string schematicPath, string outputPath, string configPath, string? materialsPath = null, Region? region = null)
     {
@@ -37,9 +37,7 @@ namespace McSource.Core
       
       try
       {
-        var nbtFile = new NbtFile();
-        nbtFile.LoadFromFile(schematicPath);
-        schematic = ReadSchematic(config, nbtFile.RootTag, region);
+        schematic = ReadSchematic(config, schematicPath, region);
       }
       catch (Exception e)
       {
@@ -82,8 +80,17 @@ namespace McSource.Core
     /// <summary>
     /// Picks the format by content, since file extensions are not reliable
     /// </summary>
-    private static ISchematic ReadSchematic(Config config, NbtCompound root, Region? region)
+    private static ISchematic ReadSchematic(Config config, string path, Region? region)
     {
+      if (AnvilWorld.IsWorld(path))
+      {
+        return new AnvilWorld(config, path, region);
+      }
+
+      var nbtFile = new NbtFile();
+      nbtFile.LoadFromFile(path);
+      var root = nbtFile.RootTag;
+
       if (root.Contains("Regions"))
       {
         return new LitematicaSchematic(config, root, region);
@@ -96,8 +103,7 @@ namespace McSource.Core
 
       if (root.Contains("Materials"))
       {
-        throw new NotSupportedException("This is an old .schematic file from before Minecraft 1.13, which is not supported yet. "
-                                        + "Load it with a current WorldEdit and save it again.");
+        return new LegacySchematic(config, root, region);
       }
 
       return new SpongeSchematic(config, root, region);

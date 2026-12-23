@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Mc-Source converts Minecraft structures (Sponge `.schem` v1-v3, Litematica `.litematic`, vanilla structure `.nbt`) into Source engine `.vmf` maps for Hammer, primarily for Garry's Mod. Beta quality.
+Mc-Source converts Minecraft structures (Sponge `.schem` v1-v3, Litematica `.litematic`, vanilla structure `.nbt`, pre-1.13 `.schematic`, and regions of Java worlds) into Source engine `.vmf` maps for Hammer, primarily for Garry's Mod. Beta quality.
 
 ## Build / run
 
@@ -38,11 +38,17 @@ Known gaps, easy to mistake for working features:
 - `Block.Facing`, `State`, `Part` and `Stage` are never set, so directional and state-based textures always use the default. `GetTexturePath` also passes `(Stage, State, …)` to `Texture.Get(state, stage, …)`.
 - `DetailBlock` types (stairs, slabs, doors, …) are exported as full cubes.
 - Blocks on the sides and bottom of a build count as covered there, so their outer faces are not visible. Only the top gets extra air (`Schematic.Headroom`).
-- Litematica and structure files are read without their block entities.
+- Only `SpongeSchematic` reads block entities.
+- Plants and other thin blocks are `ignored` in `config.yml` until they have a shape.
+- Worlds: LZ4 chunks and chunks over 1 MB (`.mcc`) are rejected with a message. A conversion is limited to `Schematic.MaxVolume` blocks.
 - The `EngineLimits.GarrysMod` counts are the conservative Source 2013 ones; Garry's Mod's own numbers are unconfirmed.
 
 ## Tests
 
 `ConversionTests` converts generated schematics (`SchematicFile`) and checks the map with `VmfFile`, a separate parser that verifies brush geometry, unique ids and that the map does not leak. Pass new conversion features through its `Convert` helper to get those checks. No real Source tool is run.
+
+`SampleTests` converts real files from `samples/`, which `samples/fetch.sh` downloads; it does nothing without them, as in CI. **Run it when touching a reader**: the generated files only contain what we expect, the real ones revealed that 26.3 renamed the palette tags. Do not commit the downloaded files, their licenses vary.
+
+Version differences are handled inside the readers by looking at which tags exist, not at version numbers. Block states of all versions are parsed in `BlockInfo.FromTag`; numeric ids from before 1.13 in `LegacyBlocks`.
 
 Blocks renamed between Minecraft versions are handled in `config.yml` with a YAML alias, e.g. `dirt_path: *grass_path`.

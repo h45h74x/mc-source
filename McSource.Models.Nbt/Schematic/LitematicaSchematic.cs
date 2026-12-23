@@ -40,31 +40,16 @@ namespace McSource.Models.Nbt.Schematic
 
     private void LoadBox(NbtCompound tag, Region box, Coordinates origin)
     {
-      var palette = Require<NbtList>(tag, "BlockStatePalette").Select(state => BlockInfo.FromTag((NbtCompound) state)).ToArray();
+      var palette = Require<NbtList>(tag, "BlockStatePalette").Select(state => BlockInfo.FromTag(state)).ToArray();
       var data = Require<NbtLongArray>(tag, "BlockStates").Value;
 
-      var bits = 2;
-      while (1 << bits < palette.Length)
-      {
-        bits++;
-      }
-
-      long index = 0;
+      var bits = PackedArray.GetBits(palette.Length, 2);
+      var index = 0;
       for (var y = box.Min.Y; y <= box.Max.Y; y++)
       for (var z = box.Min.Z; z <= box.Max.Z; z++)
       for (var x = box.Min.X; x <= box.Max.X; x++)
       {
-        // Entries are packed without gaps, so one may continue in the next long
-        var word = (int) (index / 64);
-        var shift = (int) (index % 64);
-        var value = (ulong) data[word] >> shift;
-        if (shift + bits > 64)
-        {
-          value |= (ulong) data[word + 1] << (64 - shift);
-        }
-
-        Place(x - origin.X, y - origin.Y, z - origin.Z, palette[(int) (value & ((1UL << bits) - 1))]);
-        index += bits;
+        Place(x - origin.X, y - origin.Y, z - origin.Z, palette[PackedArray.Get(data, bits, index++, true)]);
       }
     }
 
