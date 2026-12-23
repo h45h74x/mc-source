@@ -14,7 +14,7 @@ Slabs and stairs get their real shape in the map. Today each one is a full cube.
 - **R4 Merging:** a row or floor of slabs with the same textures and height is one brush. A straight row of W equal stairs is two brushes. Slabs and stairs with equal textures may merge with each other.
 - **R5 Visibility:** no visible face disappears. Blocks next to a slab or stair stay visible. A slab or stair behind opaque blocks on all six sides is left out, as today.
 - **R6 Spawn:** a player can spawn on slabs and stairs, in two free blocks of height.
-- **R7 Textures:** every vanilla slab and stair up to 26.4 has a shape and the texture of its material. Slabs and stairs of mods get a shape without configuration.
+- **R7 Textures:** every vanilla slab and stair up to 26.4 has a shape and the texture of its material. Slabs and stairs of mods get a shape without configuration. A slab whose `type` is not `top`, `bottom` or absent, such as a vertical slab, stays a full cube.
 - **R8 Walking:** a player walks up stairs and onto bottom slabs without a jump (D1).
 - **R9 Robustness:** every map still passes `VmfFile.AssertCompilable`. No brushes overlap.
 

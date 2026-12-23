@@ -10,7 +10,7 @@ The project split stays. All shape code lives in `McSource.Models.Nbt`, the name
    - `SlabBlock` returns one box, `StairsBlock` two or three.
    - A later pane, fence or trapdoor is one more subclass and one line in `Block.Create`. Plants are not boxes and need their own brush; not prepared here.
 4. **`Schematic.ToModel`** collects the boxes of all drawable `DetailBlock`s, groups them by their six textures, merges each group and writes one `func_detail` per box. Doors, fences and the like remain cubes, but equal ones now merge too.
-5. **`Block.Create`**: `Slab` with `type=double` becomes a `SolidBlock`.
+5. **`Block.Create`**: `Slab` with a `type` other than `top` or `bottom` becomes a `SolidBlock`. Palettes before 1.13 name the half `half` and have own ids for double slabs; `BlockInfo.Modernize` translates both to `type`.
 
 Textures need no offsets: they are aligned to the world, so a bottom slab shows the lower half of its texture, as in Minecraft.
 

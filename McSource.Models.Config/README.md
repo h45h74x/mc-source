@@ -86,7 +86,7 @@ textures:
 
 ###### Slabs and stairs
 
-A `*_slab` or `*_stairs` block without its own entry gets that type, in any namespace. Its texture is:
+A `*_slab` or `*_stairs` block without its own entry gets that type, in any namespace. A slab with an unknown `type` state, such as a vertical slab of a mod, stays a full cube. Its texture is:
 
 1. For `X_stairs`: the texture of `X_slab`, if that is listed.
 2. Otherwise the texture of block `X`. If `X` ends with `brick` or `tile`, the block is `Xs` (`stone_brick_slab` uses
