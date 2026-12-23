@@ -17,6 +17,7 @@ namespace McSource.Models.Vmf
 
     public Solid(IVmfRoot root) : base(root)
     {
+      Editor = Editor.Default(this);
     }
 
     public override IVmf ToVmf(int indentation)

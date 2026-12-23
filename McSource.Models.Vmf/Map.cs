@@ -18,7 +18,15 @@ namespace McSource.Models.Vmf
     public VersionInfo VersionInfo { get; set; }
     public VisGroups VisGroups { get; set; }
     public ViewSettings ViewSettings { get; set; }
-    public World World { get; set; }
+    private World? _world;
+
+    // Created on first read, not in the constructor: a World takes an id, and ToModel assigns its own last
+    public World World
+    {
+      get => _world ??= new World(this);
+      set => _world = value;
+    }
+
     public Cordon Cordon { get; set; }
 
     public ICollection<Entity> Entities { get; set; } = Array.Empty<Entity>();

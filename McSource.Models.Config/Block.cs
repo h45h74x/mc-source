@@ -12,7 +12,7 @@ namespace McSource.Models.Config
 
     public Enums.BlockType Type { get; set; } = Enums.BlockType.Block;
     public bool Translucent { get; set; }
-    public Texture Texture { get; set; }
+    public Texture? Texture { get; set; }
 
     public Block(Namespace ns, string blockId, object root) : this(ns, blockId, (IDictionary<object, object>) root)
     {
