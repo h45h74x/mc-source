@@ -101,26 +101,12 @@ namespace McSource.Models.Nbt.Blocks.Abstract
 
     public virtual void Prepare()
     {
-      CanDraw = GetNeighbors().Values.Count(neighbor => neighbor.IsOpaque()) != 6;
+      CanDraw = GetNeighbors().Values.Any(neighbor => !neighbor.IsOpaque());
     }
 
-    public void Extend(int amount, McDirection3D direction)
+    public void Resize(Dimensions3D dimensions)
     {
-      switch (direction)
-      {
-        case McDirection3D.East:
-        case McDirection3D.West:
-          Dimensions.DY += (short) (Dimensions.DY * amount);
-          break;
-        case McDirection3D.North:
-        case McDirection3D.South:
-          Dimensions.DZ += (short) (Dimensions.DZ * amount);
-          break;
-        case McDirection3D.Top:
-        case McDirection3D.Bottom:
-          Dimensions.DX += (short) (Dimensions.DX * amount); // do not change
-          break;
-      }
+      Dimensions = dimensions;
     }
 
     private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info)

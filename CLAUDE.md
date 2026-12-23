@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Mc-Source converts Minecraft structures (Sponge Schematic **v2** `.schem`; v3, the WorldEdit 7.3+ default, is not supported yet) into Source engine `.vmf` maps for Hammer. Beta quality.
+Mc-Source converts Minecraft structures (Sponge `.schem` v1-v3, Litematica `.litematic`, vanilla structure `.nbt`, pre-1.13 `.schematic`, and regions of Java worlds) into Source engine `.vmf` maps for Hammer, primarily for Garry's Mod. Beta quality.
 
 ## Build / run
 
@@ -23,13 +23,13 @@ dotnet run --project McSource.Core.Cli -- build.schem -o map.vmf
 
 ## Architecture
 
-Pipeline: `Converter.Convert` → load `Config` from YAML → `NbtFile` (fNbt) → `SpongeSchematic` → `ISchematic.ToModel()` → `Vmf.Map` → `ToFile`.
+Pipeline: `Converter.Convert` → load `Config` from YAML → `NbtFile` (fNbt) → a `Schematic<T>` subclass → `ISchematic.ToModel()` → `Vmf.Map` → `ToFile`.
 
 Project dependency direction: `Common`/`Logging` ← `Models.Config` ← `Models.Nbt` → `Models.Vmf` ← `Core` ← `Core.Cli`.
 
 - **McSource.Models.Config**: `config.yml` (repo root) maps `namespace → block id → {type, texture, translucent}`. Texture can be a single name or split by `sides`, `parts` (top/bottom) or `states`. `BlockType` decides how a block is built. See [McSource.Models.Config/README.md](McSource.Models.Config/README.md).
-- **McSource.Models.Nbt**: Minecraft-side model. `Schematic<T>` holds a `Block[,,]` grid; `Block.Create` is the factory that picks `SolidBlock` (world brushes), `DetailBlock` (doors, fences, slabs, stairs, signs, and similar: exported as entities) or `IgnoredBlock` (e.g. air) from the config's `BlockType`. `SpongeSchematic.ToModel` first merges runs of identical solid blocks into `BlockGroup`s (trying Top, then East, then North) to cut brush count, then emits the remaining ungrouped blocks one by one.
-- **McSource.Models.Vmf**: VMF output models (`Map`, `World`, `Solid`, `Side`, `Entity`, …) built on vmfSharp. Nbt types convert through `IVmfModelConvertible<TModel>.ToModel(IVmfRoot)`.
+- **McSource.Models.Nbt**: Minecraft-side model. `Schematic<T>` holds a `Block[,,]` grid and everything formats share: region cropping, mirroring Z, merging, skybox, spawn and light. **A new input format is a subclass** whose `LoadFromSource` calls `Initialize(width, height, length)` and then `Place(x, y, z, …)` with Minecraft coordinates; `StructureSchematic` is the shortest example. `Converter.ReadSchematic` picks the format by content; add new ones there. `Block.Create` is the factory that picks `SolidBlock` (world brushes), `DetailBlock` (doors, fences, slabs, stairs, signs, and similar: exported as entities) or `IgnoredBlock` (e.g. air) from the config's `BlockType`. `ToModel` merges solid blocks into `BlockGroup` boxes to cut the brush count, the main limit on map size. A box may swallow hidden blocks (`CanDraw` false) of any type, since their look does not matter.
+- **McSource.Models.Vmf**: VMF output models (`Map`, `World`, `Solid`, `Side`, `Entity`, …) built on vmfSharp. `EngineLimits` holds what a target game can compile; `Converter.Limits` selects it. Nbt types convert through `IVmfModelConvertible<TModel>.ToModel(IVmfRoot)`.
 - **McSource.Logging**: static `Log` (Info/Warning/Error/Critical) with colored console output.
 
 Known gaps, easy to mistake for working features:
@@ -37,6 +37,18 @@ Known gaps, easy to mistake for working features:
 - `[mcsource]` sign markers are documented but not implemented; `SignBlockEntity` is parsed and never used.
 - `Block.Facing`, `State`, `Part` and `Stage` are never set, so directional and state-based textures always use the default. `GetTexturePath` also passes `(Stage, State, …)` to `Texture.Get(state, stage, …)`.
 - `DetailBlock` types (stairs, slabs, doors, …) are exported as full cubes.
-- No spawn point or light is generated.
-- `Dimensions3D`'s copy constructor swaps DX and DY; `Block.Extend` and `SpongeSchematic.MakeSkyBox` compensate. Change them together.
-- `LoadFromSource` mirrors block Z but not block entity positions, so they do not match up.
+- Blocks on the sides and bottom of a build count as covered there, so their outer faces are not visible. Only the top gets extra air (`Schematic.Headroom`).
+- Only `SpongeSchematic` reads block entities.
+- Plants and other thin blocks are `ignored` in `config.yml` until they have a shape.
+- Worlds: LZ4 chunks and chunks over 1 MB (`.mcc`) are rejected with a message. A conversion is limited to `Schematic.MaxVolume` blocks.
+- The `EngineLimits.GarrysMod` counts are the conservative Source 2013 ones; Garry's Mod's own numbers are unconfirmed.
+
+## Tests
+
+`ConversionTests` converts generated schematics (`SchematicFile`) and checks the map with `VmfFile`, a separate parser that verifies brush geometry, unique ids and that the map does not leak. Pass new conversion features through its `Convert` helper to get those checks. No real Source tool is run.
+
+`SampleTests` converts real files from `samples/`, which `samples/fetch.sh` downloads; it does nothing without them, as in CI. **Run it when touching a reader**: the generated files only contain what we expect, the real ones revealed that 26.3 renamed the palette tags. Do not commit the downloaded files, their licenses vary.
+
+Version differences are handled inside the readers by looking at which tags exist, not at version numbers. Block states of all versions are parsed in `BlockInfo.FromTag`; numeric ids from before 1.13 in `LegacyBlocks`.
+
+Blocks renamed between Minecraft versions are handled in `config.yml` with a YAML alias, e.g. `dirt_path: *grass_path`.

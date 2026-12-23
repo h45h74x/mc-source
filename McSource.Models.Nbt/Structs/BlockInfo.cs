@@ -2,7 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
+using fNbt;
+using fNbt.Tags;
 using McSource.Models.Nbt.Properties;
 
 namespace McSource.Models.Nbt.Structs
@@ -51,6 +52,34 @@ namespace McSource.Models.Nbt.Structs
       return idSplit.Length > 1
         ? new BlockInfo(idSplit[0], idSplit[1], properties)
         : new BlockInfo(idSplit[0], properties);
+    }
+
+    /// <summary>
+    /// Reads the block state notation Minecraft uses in its own files
+    /// </summary>
+    public static BlockInfo FromTag(NbtTag tag)
+    {
+      // Since 26.3, a block without properties can be just its name. In a list with other kinds of tags, that is wrapped in a nameless tag.
+      if (tag is NbtCompound {Count: 1} wrapper && wrapper.Contains(""))
+      {
+        tag = wrapper[""]!;
+      }
+
+      if (tag is NbtString name)
+      {
+        return FromString(name.Value);
+      }
+
+      // 26.3 also renamed these
+      var state = (NbtCompound) tag;
+      var info = FromString((state.Get<NbtString>("id") ?? state.Get<NbtString>("Name"))!.Value);
+      var properties = state.Get<NbtCompound>("properties") ?? state.Get<NbtCompound>("Properties");
+      if (properties != null)
+      {
+        info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();
+      }
+
+      return info;
     }
 
     public string ToPath() => $"{Namespace}/{Id}";

@@ -4,19 +4,19 @@ namespace McSource.Models.Nbt
 {
   public class Dimensions2D : IEquatable<Dimensions2D>
   {
-    public short DX { get; set; }
-    public short DZ { get; set; }
+    public int DX { get; set; }
+    public int DZ { get; set; }
 
     public Dimensions2D()
     {
     }
 
-    public Dimensions2D(short size)
+    public Dimensions2D(int size)
       : this(size, size)
     {
     }
 
-    public Dimensions2D(short dx, short dz)
+    public Dimensions2D(int dx, int dz)
     {
       DX = dx;
       DZ = dz;

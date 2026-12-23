@@ -1,15 +1,27 @@
 ﻿using System;
+using System.Collections.Generic;
 using McSource.Models.Vmf.Abstract;
 using VmfSharp;
 using VmfSharp.Interfaces;
 using VmfSharp.Models;
 using VmfSharp.Models.Property;
+using VmfSharp.Models.Structs;
 
 namespace McSource.Models.Vmf
 {
   public class Entity : VmfIdModel, IVmfRoot
   {
-    public Solid Solid { get; set; }
+    /// <summary>
+    /// Brush of this entity. Null for point entities, which have an <see cref="Origin"/> instead.
+    /// </summary>
+    public Solid? Solid { get; set; }
+    public Vertex? Origin { get; set; }
+
+    /// <summary>
+    /// Additional class-specific properties
+    /// </summary>
+    public IDictionary<string, string> Properties { get; set; } = new Dictionary<string, string>();
+
     public Editor Editor { get; set; }
     public string ClassName { get; set; }
     
@@ -23,12 +35,25 @@ namespace McSource.Models.Vmf
       rootTag.Value.Add(new VmfInt("id", Id));
       rootTag.Value.Add(new VmfString("classname", ClassName));
       rootTag.Value.Add(new VmfInt("spawnflags", 0));
-      rootTag.Value.Add(Solid.ToVmf(indentation + 1));
+      foreach (var property in Properties)
+      {
+        rootTag.Value.Add(new VmfString(property.Key, property.Value));
+      }
+
+      if (Origin != null)
+      {
+        rootTag.Value.Add(new VmfString("origin", Origin.Value.ToString()));
+      }
+
+      if (Solid != null)
+      {
+        rootTag.Value.Add(Solid.ToVmf(indentation + 1));
+      }
+
       rootTag.Value.Add(Editor.ToVmf(indentation + 1));
       return rootTag;
     }
     
-    private int _idCounter;
-    public int NewId => ++_idCounter;
+    public int NewId => Root.NewId;
   }
 }

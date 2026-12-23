@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using fNbt;
+using fNbt.Tags;
 using McSource.Logging;
+using McSource.Models.Nbt;
 using McSource.Models.Nbt.Schematic;
 using McSource.Models.Vmf;
 using Config = McSource.Models.Config.Config;
@@ -12,11 +14,17 @@ namespace McSource.Core
   public class Converter
   {
     /// <summary>
-    /// Converts a schematic file to a .vmf file. Problems are logged.
+    /// Limits of the target game. Exceeding them is reported.
+    /// </summary>
+    public EngineLimits Limits { get; set; } = EngineLimits.GarrysMod;
+
+    /// <summary>
+    /// Converts a schematic file (Sponge, Litematica, Minecraft structure, old Schematica) or a Minecraft world to a .vmf file. Problems are logged.
     /// </summary>
     /// <param name="materialsPath">Game "materials" folder. If set, textures missing from it are reported.</param>
+    /// <param name="region">Part of the schematic to convert, relative to its lowest corner. Default: everything. Required for worlds, in world coordinates.</param>
     /// <returns>Whether the map was written</returns>
-    public bool Convert(string schematicPath, string outputPath, string configPath, string? materialsPath = null)
+    public bool Convert(string schematicPath, string outputPath, string configPath, string? materialsPath = null, Region? region = null)
     {
       ISchematic? schematic = null;
       
@@ -29,9 +37,7 @@ namespace McSource.Core
       
       try
       {
-        var nbtFile = new NbtFile();
-        nbtFile.LoadFromFile(schematicPath);
-        schematic = new SpongeSchematic(config, nbtFile.RootTag);
+        schematic = ReadSchematic(config, schematicPath, region);
       }
       catch (Exception e)
       {
@@ -48,6 +54,11 @@ namespace McSource.Core
       try
       {
         var map = schematic.ToModel();
+        foreach (var problem in Limits.Check(map))
+        {
+          Log.Warning(problem);
+        }
+
         if (materialsPath != null)
         {
           LogMissingTextures(map, materialsPath);
@@ -66,9 +77,41 @@ namespace McSource.Core
       return true;
     }
 
+    /// <summary>
+    /// Picks the format by content, since file extensions are not reliable
+    /// </summary>
+    private static ISchematic ReadSchematic(Config config, string path, Region? region)
+    {
+      if (AnvilWorld.IsWorld(path))
+      {
+        return new AnvilWorld(config, path, region);
+      }
+
+      var nbtFile = new NbtFile();
+      nbtFile.LoadFromFile(path);
+      var root = nbtFile.RootTag;
+
+      if (root.Contains("Regions"))
+      {
+        return new LitematicaSchematic(config, root, region);
+      }
+
+      if (root.Contains("blocks"))
+      {
+        return new StructureSchematic(config, root, region);
+      }
+
+      if (root.Contains("Materials"))
+      {
+        return new LegacySchematic(config, root, region);
+      }
+
+      return new SpongeSchematic(config, root, region);
+    }
+
     private static void LogMissingTextures(Map map, string materialsPath)
     {
-      var missing = map.World.Solids.Concat(map.Entities.Select(e => e.Solid))
+      var missing = map.Solids
         .SelectMany(solid => solid.Sides)
         .Select(side => side.Material)
         .Distinct()

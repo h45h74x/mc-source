@@ -1,63 +1,36 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
 using McSource.Models.Nbt.Blocks.Abstract;
-using McSource.Models.Nbt.Enums;
 using McSource.Models.Vmf;
 using VmfSharp;
 using VmfSharp.Interfaces;
 
 namespace McSource.Models.Nbt.Schematic
 {
+  /// <summary>
+  /// Box of blocks that is drawn as a single brush, with the textures of its first block
+  /// </summary>
   public class BlockGroup : IVmfModelConvertible<Solid>
   {
-    public McDirection3D Direction { get; set; }
-    private SolidBlock _start;
-    private SolidBlock? _end;
+    private readonly SolidBlock _start;
 
-    public int Length { get; private set; } = 1;
-    public bool CanDraw { get; private set; } = true;
+    public Dimensions3D Dimensions { get; }
 
-    private SolidBlock ReferenceBlock(SolidBlock block)
+    public BlockGroup(SolidBlock start, Dimensions3D dimensions, IEnumerable<Block> blocks)
     {
-      block.ParentBlockGroup = this;
-      CanDraw &= block.CanDraw;
-      return block;
-    }
-    
-    public void Add(params SolidBlock[] blocks)
-    {
+      _start = start;
+      Dimensions = dimensions;
       foreach (var block in blocks)
       {
-        Length++;
-        _end = ReferenceBlock(block);
+        block.ParentBlockGroup = this;
       }
-    }
-
-    public BlockGroup(McDirection3D direction, SolidBlock start, params SolidBlock[] end) : this(direction, start)
-    {
-      Add(end);
-    }
-    
-    public BlockGroup(McDirection3D direction, SolidBlock start)
-    {
-      Direction = direction;
-
-      _start = ReferenceBlock(start);
     }
 
     public Solid ToModel(IVmfRoot root)
     {
-      _start.Extend(Length - 1, Direction);
+      _start.Resize(Dimensions);
       return _start.ToModel(root);
     }
 
-    public override string ToString()
-    {
-      var str = $"[{Length}] {_start}";
-      if (_end != null)
-      {
-        str += $"to {_end}";
-      }
-      return str;
-    }
+    public override string ToString() => $"[{Dimensions}] {_start}";
   }
 }

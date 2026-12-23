@@ -2,6 +2,9 @@ using fNbt;
 using fNbt.Tags;
 using McSource.Core.Cli;
 
+// Some tests capture the console, which is shared
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace McSource.Tests;
 
 /// <summary>Runs the CLI end to end: schematic file in, .vmf file out, using the shipped config.yml.</summary>
@@ -38,7 +41,7 @@ public sealed class CliTests : IDisposable
     Assert.Contains("\"classname\" \"worldspawn\"", lines);
     Assert.Equal(1 + 6, lines.Count(l => l == "solid")); // the stone row merged into one brush, plus the skybox
     Assert.Equal(6, lines.Count(l => l == "\"material\" \"minecraft/stone\""));
-    Assert.Contains(lines, l => l.StartsWith("\"plane\"") && l.Contains("(160 40 40)")); // 4 blocks long, 40 units each
+    Assert.Contains(lines, l => l.StartsWith("\"plane\"") && l.Contains("(80 40 -40)")); // 4 blocks long, 40 units each
     Assert.Equal(lines.Count(l => l == "{"), lines.Count(l => l == "}"));
   }
 
@@ -87,5 +90,6 @@ public sealed class CliTests : IDisposable
   [InlineData("a.schem", "b.schem")]
   [InlineData("a.schem", "-o")]
   [InlineData("a.schem", "--nope")]
+  [InlineData("a.schem", "-r", "1,2,3")]
   public void WrongUsageReturnsTwo(params string[] args) => Assert.Equal(2, Program.Main(args));
 }

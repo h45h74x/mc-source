@@ -30,7 +30,7 @@ namespace McSource.Models.Nbt.Face
         Material = MaterialPath
       };
 
-      var coords = new Coordinates(Parent.Coordinates) * Constants.BlockSize;
+      var coords = (Parent.Coordinates + Parent.Parent.Offset) * Constants.BlockSize;
       var dims = new Dimensions3D(Parent.Dimensions) * Constants.BlockSize;
       var pX = dims.DX;
       var pY = dims.DY;

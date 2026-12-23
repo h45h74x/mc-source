@@ -23,6 +23,11 @@ namespace McSource.Models.Vmf
 
     public ICollection<Entity> Entities { get; set; } = Array.Empty<Entity>();
 
+    /// <summary>
+    /// All brushes, including those of entities
+    /// </summary>
+    public IEnumerable<Solid> Solids => World.Solids.Concat(Entities.Where(e => e.Solid != null).Select(e => e.Solid!));
+
     public Map()
     {
       Cordon = new Cordon(this);

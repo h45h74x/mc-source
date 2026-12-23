@@ -5,8 +5,39 @@ textures:
     glass_pane:
       type: pane
       texture: glass
-    air:
+    air: &air
       type: ignored
+    cave_air: *air
+    void_air: *air
+    structure_void: *air
+    light: *air
+    # Left out until plants and other thin blocks have a shape, they would be solid cubes
+    grass: *air
+    short_grass: *air
+    tall_grass: *air
+    fern: *air
+    large_fern: *air
+    dandelion: *air
+    poppy: *air
+    blue_orchid: *air
+    allium: *air
+    azure_bluet: *air
+    red_tulip: *air
+    orange_tulip: *air
+    white_tulip: *air
+    pink_tulip: *air
+    oxeye_daisy: *air
+    cornflower: *air
+    lily_of_the_valley: *air
+    wither_rose: *air
+    sunflower: *air
+    lilac: *air
+    peony: *air
+    glow_lichen: *air
+    redstone_wire: *air
+    pointed_dripstone: *air
+    sweet_berry_bush: *air
+    sugar_cane: *air
     acacia_door:
       type: door
       translucent: false
@@ -388,12 +419,13 @@ textures:
               side: grass_block_side
               top: grass_block_snow
               bottom: dirt
-    grass_path:
+    grass_path: &grass_path
       texture:
         sides:
           side: grass_path_side
           top: grass_path_top
           bottom: dirt
+    dirt_path: *grass_path # name since 1.17
     gray_stained_glass:
       translucent: true
     green_stained_glass:
@@ -757,9 +789,14 @@ textures:
       texture: vine
     water_still:
       translucent: true      
-    water:
+    water: &water
       translucent: true
       texture: water_still
+    bubble_column: *water
+    kelp: *water
+    kelp_plant: *water
+    seagrass: *water
+    tall_seagrass: *water
     waterlily:
       texture: waterlily
     wet_sponge:

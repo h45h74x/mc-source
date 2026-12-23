@@ -28,7 +28,6 @@ namespace McSource.Models.Vmf
       return rootTag;
     }
 
-    private int _idCounter;
-    public int NewId => ++_idCounter;
+    public int NewId => Root.NewId;
   }
 }
