@@ -24,9 +24,8 @@ namespace McSource.Models.Nbt.Blocks.Abstract
 
     public Vmf.Entity ToModel(IVmfRoot root)
     {
-      var entity = new Vmf.Entity(root) {ClassName = "func_detail"};
+      var entity = new Vmf.Entity(root, "func_detail");
       entity.Solid = GetSolid(entity);
-      entity.Editor = Editor.Default(entity);
       return entity;
     }
   }

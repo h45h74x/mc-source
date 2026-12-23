@@ -31,8 +31,11 @@ namespace McSource.Models.Vmf
       return rootTag;
     }
 
-    public Side(IVmfRoot root) : base(root)
+    public Side(IVmfRoot root, Plane plane, UAxis uAxis, VAxis vAxis) : base(root)
     {
+      Plane = plane;
+      UAxis = uAxis;
+      VAxis = vAxis;
     }
   }
 }

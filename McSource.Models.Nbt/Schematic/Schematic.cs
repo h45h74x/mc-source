@@ -380,12 +380,10 @@ namespace McSource.Models.Nbt.Schematic
     private Entity PointEntity(IVmfRoot map, string className, Coordinates block, IDictionary<string, string> properties)
     {
       const int size = Common.Constants.BlockSize;
-      return new Entity(map)
+      return new Entity(map, className)
       {
-        ClassName = className,
         Properties = properties,
-        Origin = ((block + Offset) * size).ToVertex(size / 2, 1, size / 2),
-        Editor = Editor.Default(map)
+        Origin = ((block + Offset) * size).ToVertex(size / 2, 1, size / 2)
       };
     }
 
