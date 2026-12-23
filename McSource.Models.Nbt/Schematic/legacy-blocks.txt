@@ -1,7 +1,7 @@
 # Block ids and data values from before Minecraft 1.13, and their names since then.
 # From https://github.com/PrismarineJS/minecraft-data (MIT), data/pc/common/legacy.json
 # Further columns: names that the id has in named palettes of 1.12 and older. A name with [properties]
-# matches only a state that has them. Ids, names and variants: minecraft-data 1.12 blocks.json,
+# matches only a state that has them; [name=] matches only a state without that property. Ids, names and variants: minecraft-data 1.12 blocks.json,
 # Mojang's the_flattening.txt (bug MC-121742) and the 1.12.2 block state files.
 0:0 minecraft:air
 1:0 minecraft:stone
@@ -11,7 +11,7 @@
 1:4 minecraft:polished_diorite stone[variant=smooth_diorite]
 1:5 minecraft:andesite stone[variant=andesite]
 1:6 minecraft:polished_andesite stone[variant=smooth_andesite]
-2:0 minecraft:grass_block[snowy=false] grass
+2:0 minecraft:grass_block[snowy=false] grass[snowy=false] grass[snowy=true]
 3:0 minecraft:dirt
 3:1 minecraft:coarse_dirt dirt[variant=coarse_dirt]
 3:2 minecraft:podzol[snowy=false] dirt[variant=podzol]
@@ -438,7 +438,7 @@
 66:7 minecraft:rail[shape=south_west]
 66:8 minecraft:rail[shape=north_west]
 66:9 minecraft:rail[shape=north_east]
-67:0 minecraft:cobblestone_stairs[half=bottom,facing=east] stone_stairs
+67:0 minecraft:cobblestone_stairs[half=bottom,facing=east] stone_stairs[waterlogged=]
 67:1 minecraft:cobblestone_stairs[half=bottom,facing=west]
 67:2 minecraft:cobblestone_stairs[half=bottom,facing=south]
 67:3 minecraft:cobblestone_stairs[half=bottom,facing=north]
@@ -515,7 +515,7 @@
 78:6 minecraft:snow[layers=7]
 78:7 minecraft:snow[layers=8]
 79:0 minecraft:ice
-80:0 minecraft:snow_block snow
+80:0 minecraft:snow_block snow[layers=]
 81:0 minecraft:cactus[age=0]
 81:1 minecraft:cactus[age=1]
 81:2 minecraft:cactus[age=2]
@@ -552,10 +552,10 @@
 84:0 minecraft:jukebox[has_record=false]
 84:1 minecraft:jukebox[has_record=true]
 85:0 minecraft:oak_fence[east=false,south=false,north=false,west=false] fence
-86:0 minecraft:carved_pumpkin[facing=south] pumpkin
-86:1 minecraft:carved_pumpkin[facing=west]
-86:2 minecraft:carved_pumpkin[facing=north]
-86:3 minecraft:carved_pumpkin[facing=east]
+86:0 minecraft:carved_pumpkin[facing=south] pumpkin[facing=south]
+86:1 minecraft:carved_pumpkin[facing=west] pumpkin[facing=west]
+86:2 minecraft:carved_pumpkin[facing=north] pumpkin[facing=north]
+86:3 minecraft:carved_pumpkin[facing=east] pumpkin[facing=east]
 87:0 minecraft:netherrack
 88:0 minecraft:soul_sand
 89:0 minecraft:glowstone
@@ -934,10 +934,10 @@
 143:13 minecraft:oak_button[powered=true,facing=south,face=floor]
 144:0 minecraft:skeleton_skull[rotation=0] skull
 144:1 minecraft:skeleton_skull[rotation=4]
-144:2 minecraft:skeleton_wall_skull[facing=north]
-144:3 minecraft:skeleton_wall_skull[facing=south]
-144:4 minecraft:skeleton_wall_skull[facing=west]
-144:5 minecraft:skeleton_wall_skull[facing=east]
+144:2 minecraft:skeleton_wall_skull[facing=north] skull[facing=north]
+144:3 minecraft:skeleton_wall_skull[facing=south] skull[facing=south]
+144:4 minecraft:skeleton_wall_skull[facing=west] skull[facing=west]
+144:5 minecraft:skeleton_wall_skull[facing=east] skull[facing=east]
 144:8 minecraft:skeleton_skull[rotation=8]
 144:9 minecraft:skeleton_skull[rotation=12]
 144:10 minecraft:skeleton_wall_skull[facing=north]

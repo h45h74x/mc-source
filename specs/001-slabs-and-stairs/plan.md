@@ -20,6 +20,10 @@ A named palette from before 1.13 names a block and a variant, e.g. `planks[varia
 
 The reader applies this only to a file with a data version below 1451 (17w47a, the flattening). Properties alone cannot decide safely: `snow` is a full block before and a layer since, and a modern state may omit its default properties. A file without a data version counts as old, as in Minecraft.
 
+As a second guard for such files, the table asks for a property that only one world has: `grass` needs `snowy`, `pumpkin` and `skull` need `facing`, `snow` must lack `layers`, `stone_stairs` must lack `waterlogged`. One case stays ambiguous: a modern `snow` or `stone_stairs` that omits its default properties, in a file without a data version.
+
+Numeric ids 63 and 68 now give `oak_sign` and `oak_wall_sign` (before: `sign`, `wall_sign`, which have no config entry). This also changes `.schematic` files and 1.12 worlds.
+
 Three names stay as they are, because `config.yml` knows only the old one: `trapdoor`, `waterlily` and the wall form of `redstone_torch`.
 
 ## Facing
@@ -43,7 +47,7 @@ A prototype gave the stored value for all 4070 stairs in the seven samples of 1.
 
 Remove `shape=` from `legacy-blocks.txt`: it says `outer_right` for all oak stairs and `straight` for all others. At the edge of a region the neighbors are missing, so a corner there can become straight.
 
-Structure files of 1.12 store a `shape`, but its value does not match the neighbors. A stair state with `half` and without `waterlogged` therefore loses its `shape` when it is read, and the converter calculates it.
+Structure files of 1.12 store a `shape`, but its value does not match the neighbors. In a file with a data version below 1451, or without one, a stair state with `half` and without `waterlogged` therefore loses its `shape` when it is read, and the converter calculates it.
 
 ## func_detail, not world brushes
 
