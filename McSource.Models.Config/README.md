@@ -110,8 +110,8 @@ An explicit entry always wins, and needs its own `type`.
 | plant      | A plant-shaped block                                                                | no          |
 | rod        | A rod-shaped block                                                                  | no          |
 | sign       | A sign-shaped block, maybe containing text                                          | no          |
-| slab       | A slab-shaped block that can be placed on the upper or lower half of an empty space | no          |
-| stairs     | A stair-shaped block that can connect to nearby stairs                              | no          |
+| slab       | A slab-shaped block that can be placed on the upper or lower half of an empty space | yes         |
+| stairs     | A stair-shaped block that can connect to nearby stairs                              | yes         |
 | torch      | A torch-shaped block                                                                | no          |
 | trapdoor   | A trapdoor-shaped block which can be opened or closed                               | no          |
 | ignored    | Do not process                                                                      | no          |
