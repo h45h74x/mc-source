@@ -23,6 +23,8 @@ namespace McSource.Models.Nbt.BlockEntities
         var id = tag.Get<NbtString>("Id")!.Value;
         var coordinates = new Coordinates(tag.Get<NbtIntArray>("Pos")!.Value);
 
+        tag = tag.Get<NbtCompound>("Data") ?? tag; // Sponge v3 nests the contents
+
         if (tag.TryGet("Text1", out var signText1) &&
             tag.TryGet("Text2", out var signText2) &&
             tag.TryGet("Text3", out var signText3) &&

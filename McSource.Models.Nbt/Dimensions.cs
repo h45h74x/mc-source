@@ -4,13 +4,13 @@ namespace McSource.Models.Nbt
 {
   public class Dimensions3D : Dimensions2D, IEquatable<Dimensions3D>
   {
-    public short DY { get; set; }
+    public int DY { get; set; }
 
     public Dimensions3D()
     {
     }
 
-    public Dimensions3D(short size)
+    public Dimensions3D(int size)
       : this(size, size, size)
     {
     }
@@ -35,7 +35,7 @@ namespace McSource.Models.Nbt
       return d1;
     }
 
-    public static Dimensions3D operator *(Dimensions3D d1, short amount)
+    public static Dimensions3D operator *(Dimensions3D d1, int amount)
     {
       d1.DX *= amount;
       d1.DY *= amount;
@@ -43,7 +43,7 @@ namespace McSource.Models.Nbt
       return d1;
     }
 
-    public Dimensions3D(short dy, short dx, short dz)
+    public Dimensions3D(int dx, int dy, int dz)
     {
       DY = dy;
       DX = dx;
@@ -52,10 +52,10 @@ namespace McSource.Models.Nbt
 
     public bool IsInBounds(Coordinates c)
     {
-      return IsInBounds((short) c.X, (short) c.Y, (short) c.Z);
+      return IsInBounds(c.X, c.Y, c.Z);
     }
 
-    public bool IsInBounds(short x, short y, short z)
+    public bool IsInBounds(int x, int y, int z)
     {
       return x >= 0 && y >= 0 && z >= 0 && x < DX && y < DY && z < DZ;
     }

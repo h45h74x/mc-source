@@ -30,7 +30,7 @@ namespace McSource.Models.Vmf
       var rootTag = new VmfClass("editor");
       rootTag.Value.Add(new VmfString("color", Color.ToString()));
       rootTag.Value.Add(new VmfBool("visgroupshown", VisGroupShown));
-      rootTag.Value.Add(new VmfBool("visgroupshown", VisGroupAutoShown));
+      rootTag.Value.Add(new VmfBool("visgroupautoshown", VisGroupAutoShown));
       return rootTag;
     }
   }

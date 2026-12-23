@@ -10,13 +10,16 @@ namespace McSource.Models.Nbt.Schematic
   {
     public Config.Config Config { get; }
     public Block[,,] Blocks { get; }
+    /// <summary>
+    /// Map position of the block at 0, 0, 0, in blocks
+    /// </summary>
     public Coordinates Offset { get; }
     public Dimensions3D Dimensions { get; }
 
-    public void Add(Block block, short x, short y, short z);
-    public Block? GetOrDefault(short x, short y, short z);
-    public Block Get(short x, short y, short z);
-    public bool TryGet(short x, short y, short z, out Block? block);
+    public void Add(Block block, int x, int y, int z);
+    public Block? GetOrDefault(int x, int y, int z);
+    public Block Get(int x, int y, int z);
+    public bool TryGet(int x, int y, int z, out Block? block);
     
     public void OnLoaded();
 

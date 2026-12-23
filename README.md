@@ -26,8 +26,13 @@ Mc-Source can be run with multiple command line arguments:
 | `<schematic>` | required | Schematic to convert | `my-build.schem` |
 | `-o`, `--output` | next to the schematic | Map file to write | `-o maps/my-build.vmf` |
 | `-c`, `--config` | `config.yml` next to the program | Block and texture configuration | `-c modded.yml` |
+| `-r`, `--region` | everything | Convert only the box between two corners, both included. Counted in blocks from the lowest corner of the schematic, which is `0,0,0` | `-r 0,0,0,63,40,63` |
 | `--check-missing-textures` | off | Report textures that do not exist in this game `materials` folder | `--check-missing-textures "C:\GarrysMod\garrysmod\materials"` |
 | `-h`, `--help` | | Show the help | |
+
+Mc-Source warns if a map is probably too big for Garry's Mod to compile. Use `--region` to convert a smaller part.
+
+Every map gets a player spawn on the highest free block near its center, and sunlight.
 
 Persistent configuration, specifically regarding block textures, can be found in the [Configuration README](./McSource.Models.Config/README.md) file.
 
@@ -38,7 +43,7 @@ Below you can find information about supported source files, including the progr
 
 | MC Version | Format | Extension | Compatible Programs |
 |-|-|-|-|
-| 1.15.+ (tested) | [Sponge Schematic Specification v2](https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-2.md). Version 3, the default in WorldEdit 7.3 and later, is not supported yet. | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
+| 1.15.+ (tested) | [Sponge Schematic Specification](https://github.com/SpongePowered/Schematic-Specification) v1, v2 and v3 | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
 
 
 ## :hammer_and_wrench: Building from source

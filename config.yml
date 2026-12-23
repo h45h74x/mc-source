@@ -388,12 +388,13 @@ textures:
               side: grass_block_side
               top: grass_block_snow
               bottom: dirt
-    grass_path:
+    grass_path: &grass_path
       texture:
         sides:
           side: grass_path_side
           top: grass_path_top
           bottom: dirt
+    dirt_path: *grass_path # name since 1.17
     gray_stained_glass:
       translucent: true
     green_stained_glass:
