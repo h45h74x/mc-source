@@ -104,23 +104,9 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       CanDraw = GetNeighbors().Values.Any(neighbor => !neighbor.IsOpaque());
     }
 
-    public void Extend(int amount, McDirection3D direction)
+    public void Resize(Dimensions3D dimensions)
     {
-      switch (direction)
-      {
-        case McDirection3D.East:
-        case McDirection3D.West:
-          Dimensions.DX += Dimensions.DX * amount;
-          break;
-        case McDirection3D.North:
-        case McDirection3D.South:
-          Dimensions.DZ += Dimensions.DZ * amount;
-          break;
-        case McDirection3D.Top:
-        case McDirection3D.Bottom:
-          Dimensions.DY += Dimensions.DY * amount;
-          break;
-      }
+      Dimensions = dimensions;
     }
 
     private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info)

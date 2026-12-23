@@ -61,13 +61,10 @@ public sealed class ConversionTests : IDisposable
       {
         Assert.DoesNotContain(cell, actual.Keys);
       }
-      else if (actual.TryGetValue(cell, out var material))
+      else if (!IsHidden(build, x, y, z)) // hidden blocks may be left out, or be part of a neighbor's brush
       {
+        Assert.True(actual.TryGetValue(cell, out var material), $"{build[x, y, z]} at {x},{y},{z} is missing");
         Assert.Equal(Material(build[x, y, z]), material);
-      }
-      else
-      {
-        Assert.True(IsHidden(build, x, y, z), $"{build[x, y, z]} at {x},{y},{z} is missing");
       }
     }
   }
@@ -94,6 +91,29 @@ public sealed class ConversionTests : IDisposable
     Assert.DoesNotContain((x, y, z), occupied);
     Assert.DoesNotContain((x, y, z + 1), occupied);
     Assert.NotNull(vmf.Entity("light_environment")["_light"]);
+  }
+
+  [Fact]
+  public void EqualBlocksMergeIntoOneBrush()
+  {
+    // A stone floor on top of a hidden layer
+    var build = new SchematicFile(5, 2, 4);
+    for (var x = 0; x < build.Width; x++)
+    for (var z = 0; z < build.Length; z++)
+    {
+      build[x, 0, z] = "minecraft:cobblestone";
+      build[x, 1, z] = "minecraft:stone";
+    }
+
+    Assert.Equal(1 + 6, Convert(build).Solids.Count());
+
+    // Two kinds of blocks side by side stay separate
+    for (var z = 0; z < build.Length; z++)
+    {
+      build[0, 1, z] = "minecraft:dirt";
+    }
+
+    Assert.Equal(2 + 6, Convert(build).Solids.Count());
   }
 
   [Fact]

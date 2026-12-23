@@ -194,56 +194,76 @@ namespace McSource.Models.Nbt.Schematic
       };
     }
 
-    private bool TryGroup(SolidBlock block, int x, int y, int z, McDirection3D direction, out BlockGroup? blockGroup)
+    /// <summary>
+    /// Merges a block with its neighbors into the box that covers the most visible blocks
+    /// </summary>
+    private BlockGroup Group(SolidBlock start)
     {
-      var blocks = new List<SolidBlock>();
-      switch (direction)
+      var best = new[] {1, 1, 1};
+      var bestVisible = 0;
+      foreach (var axes in AxisOrders)
       {
-        case McDirection3D.East:
-        case McDirection3D.West:
-          var tx = x;
-          while (this.TryGet(++tx, y, z, out var nextBlock) 
-                 && nextBlock.IsUngroupedDrawable<SolidBlock>(out var solidBlock) 
-                 && block.Equals(nextBlock))
+        var size = new[] {1, 1, 1};
+        foreach (var axis in axes)
+        {
+          while (CanGrow(start, size, axis))
           {
-            blocks.Add(solidBlock);
+            size[axis]++;
           }
+        }
 
+        var visible = GetBlocks(start.Coordinates, size).Count(block => block!.CanDraw);
+        if (visible > bestVisible)
+        {
+          best = size;
+          bestVisible = visible;
+        }
+      }
+
+      return new BlockGroup(start, new Dimensions3D(best[0], best[1], best[2]), GetBlocks(start.Coordinates, best)!);
+    }
+
+    private static readonly int[][] AxisOrders =
+    {
+      new[] {0, 1, 2}, new[] {0, 2, 1}, new[] {1, 0, 2}, new[] {1, 2, 0}, new[] {2, 0, 1}, new[] {2, 1, 0}
+    };
+
+    /// <summary>
+    /// Whether every block in the next layer along the axis is equal, or hidden so that its look does not matter
+    /// </summary>
+    private bool CanGrow(SolidBlock start, int[] size, int axis)
+    {
+      var from = start.Coordinates;
+      var layer = (int[]) size.Clone();
+      layer[axis] = 1;
+      switch (axis)
+      {
+        case 0:
+          from.X += size[axis];
           break;
-        case McDirection3D.North:
-        case McDirection3D.South:
-          var tz = z;
-          while (this.TryGet(x, y, ++tz, out var nextBlock) 
-                 && nextBlock.IsUngroupedDrawable<SolidBlock>(out var solidBlock) 
-                 && block.Equals(nextBlock))
-          {
-            blocks.Add(solidBlock);
-          }
-
-          break;
-        case McDirection3D.Top:
-        case McDirection3D.Bottom:
-          var ty = y;
-          while (this.TryGet(x, ++ty, z, out var nextBlock) 
-                 && nextBlock.IsUngroupedDrawable<SolidBlock>(out var solidBlock) 
-                 && block.Equals(nextBlock))
-          {
-            blocks.Add(solidBlock);
-          }
-
+        case 1:
+          from.Y += size[axis];
           break;
         default:
-          throw new ArgumentOutOfRangeException(nameof(direction), direction, null);
+          from.Z += size[axis];
+          break;
       }
 
-      if (!blocks.Any())
+      return GetBlocks(from, layer).All(block =>
+        block is SolidBlock {ParentBlockGroup: null} && (!block.CanDraw || block.Equals(start)));
+    }
+
+    /// <summary>
+    /// All blocks in a box, null for those outside the map
+    /// </summary>
+    private IEnumerable<Block?> GetBlocks(Coordinates from, int[] size)
+    {
+      for (var x = from.X; x < from.X + size[0]; x++)
+      for (var y = from.Y; y < from.Y + size[1]; y++)
+      for (var z = from.Z; z < from.Z + size[2]; z++)
       {
-        blockGroup = default;
-        return false;
+        yield return GetOrDefault(x, y, z);
       }
-
-      blockGroup = new BlockGroup(direction, block, blocks.ToArray());
-      return blockGroup.CanDraw;
     }
 
     public Map ToModel()
@@ -252,38 +272,6 @@ namespace McSource.Models.Nbt.Schematic
       var solids = new List<Solid>();
       var entities = new List<Entity>();
 
-      // todo inefficient
-      // Try to group blocks into BlockGroups
-      for (var z = 0; z < Dimensions.DZ; z++)
-      for (var x = 0; x < Dimensions.DX; x++)
-      for (var y = 0; y < Dimensions.DY; y++)
-      {
-        if (!TryGet(x, y, z, out var block) || !block.IsUngroupedDrawable<SolidBlock>(out var solidBlock))
-        {
-          continue;
-        }
-
-        if (TryGroup(solidBlock, x, y, z, McDirection3D.Top, out var yGroup) && yGroup != null)
-        {
-          solids.Add(yGroup.ToModel(map));
-          continue;
-        }
-
-        if (TryGroup(solidBlock, x, y, z, McDirection3D.East, out var xGroup) && xGroup != null)
-        {
-          solids.Add(xGroup.ToModel(map));
-          continue;
-        }
-
-        if (TryGroup(solidBlock, x, y, z, McDirection3D.North, out var zGroup) && zGroup != null)
-        {
-          solids.Add(zGroup.ToModel(map));
-        }
-      }
-
-      Log.Info("Solids (grouped):".PadRight(20) + solids.Count.ToString().PadLeft(5));
-
-      var ungroupedCount = 0;
       foreach (var block in Blocks)
       {
         if (!block.IsUngroupedDrawable())
@@ -294,21 +282,18 @@ namespace McSource.Models.Nbt.Schematic
         switch (block)
         {
           case SolidBlock solidBlock:
-            // Add remaining ungrouped blocks to solids
-            ungroupedCount++;
-            solids.Add(solidBlock.ToModel(map));
-            continue;
-          case DetailBlock entityBlock:
-            // Add entities to map
-            entities.Add(entityBlock.ToModel(map));
-            continue;
+            solids.Add(Group(solidBlock).ToModel(map));
+            break;
+          case DetailBlock detailBlock:
+            entities.Add(detailBlock.ToModel(map));
+            break;
           default:
             Log.Error($"Failed to add block-type '{block.GetType().Name}' to map");
             break;
         }
       }
-      
-      Log.Info("Solids (ungrouped):".PadRight(20) + ungroupedCount.ToString().PadLeft(5));
+
+      Log.Info("Solids (blocks):".PadRight(20) + solids.Count.ToString().PadLeft(5));
 
       // Surround with skybox
       var solidsSkyBox = MakeSkyBox(map);
