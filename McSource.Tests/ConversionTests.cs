@@ -45,7 +45,7 @@ public sealed class ConversionTests : ConversionTestBase
 
     var actual = vmf.Solids
       .Where(s => s.All("side").First()["material"] != "tools/toolsskybox")
-      .SelectMany(s => VmfFile.Cells(s).Select(cell => (cell, Material: s.All("side").First()["material"])))
+      .SelectMany(s => VmfFile.Cells(s, 20).Select(cell => (cell, Material: s.All("side").First()["material"])))
       .ToDictionary(c => c.cell, c => c.Material); // throws if two brushes overlap
 
     for (var x = 0; x < build.Width; x++)
@@ -53,15 +53,21 @@ public sealed class ConversionTests : ConversionTestBase
     for (var z = 0; z < build.Length; z++)
     {
       // North (-Z) in Minecraft is north (+Y) in Source. The map is centred, with two layers of air on top.
-      var cell = (x - build.Width / 2, build.Length - 1 - z - build.Length / 2, y - (build.Height + 2) / 2);
-      if (build[x, y, z] == Air)
+      var (cx, cy, cz) = (x - build.Width / 2, build.Length - 1 - z - build.Length / 2, y - (build.Height + 2) / 2);
+      // The 8 half blocks of the block. An oak_slab fills only the lower 4.
+      for (var i = 0; i < 8; i++)
       {
-        Assert.DoesNotContain(cell, actual.Keys);
-      }
-      else if (!IsHidden(build, x, y, z)) // hidden blocks may be left out, or be part of a neighbor's brush
-      {
-        Assert.True(actual.TryGetValue(cell, out var material), $"{build[x, y, z]} at {x},{y},{z} is missing");
-        Assert.Equal(Material(build[x, y, z]), material);
+        var upper = i / 4;
+        var cell = (2 * cx + i % 2, 2 * cy + i / 2 % 2, 2 * cz + upper);
+        if (build[x, y, z] == Air || (upper == 1 && build[x, y, z] == "minecraft:oak_slab"))
+        {
+          Assert.DoesNotContain(cell, actual.Keys);
+        }
+        else if (!IsHidden(build, x, y, z)) // hidden blocks may be left out, or be part of a neighbor's brush
+        {
+          Assert.True(actual.TryGetValue(cell, out var material), $"{build[x, y, z]} at {x},{y},{z} is missing");
+          Assert.Equal(Material(build[x, y, z]), material);
+        }
       }
     }
   }

@@ -17,7 +17,7 @@ Each task is one commit and leaves `dotnet test mc-source.sln` green. Copy or li
 
 ## Phase 2 (after T1 and T3)
 
-- [ ] **T4 [P] Slabs.** `SlabBlock.cs`, one case in `Block.Create`, `SlabTests.cs`.
+- [x] **T4 [P] Slabs.** `SlabBlock.cs`, one case in `Block.Create`, `SlabTests.cs`.
   - Accept: bottom, top, double and missing `type` fill the correct 20-unit cells. A slab floor is one brush. A bottom and a top slab side by side are two. A double slab hides the block below it, a single slab does not. The spawn is above a slab floor. `EveryVisibleBlockEndsUpInItsPlace` still passes for all formats (its `oak_slab` is now half a block high).
 - [ ] **T5 [P] Stairs.** `StairsBlock.cs`, one case in `Block.Create`, `legacy-blocks.txt`, `StairsTests.cs`, `SampleTests.cs`.
   - Accept: all 40 combinations fill the cells of the table in `spec.md`; write that table into the test. Straight rows of 5 are two brushes for each facing. Without `shape`, a square ring of stairs gets four outer corners, and an inner ring four inner ones; test each half, also through the `legacy` format.

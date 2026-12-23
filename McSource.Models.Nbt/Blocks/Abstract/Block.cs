@@ -236,11 +236,17 @@ namespace McSource.Models.Nbt.Blocks.Abstract
         case BlockType.Plant:
         case BlockType.Rod:
         case BlockType.Sign:
-        case BlockType.Slab:
         case BlockType.Stairs:
         case BlockType.Torch:
         case BlockType.Trapdoor:
           return new DetailBlock(parent, blockInfo, coordinates, config, blockEntity);
+        case BlockType.Slab:
+          if (blockInfo.Properties.Any(p => p.Name == "type" && p.Value == "double"))
+          {
+            break; // a full cube
+          }
+
+          return new SlabBlock(parent, blockInfo, coordinates, config, blockEntity);
         case BlockType.Ignored:
           return new IgnoredBlock(parent, blockInfo, coordinates, blockEntity);
         default:
