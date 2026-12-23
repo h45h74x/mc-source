@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using McSource.Core;
 using McSource.Models.Nbt;
@@ -217,6 +218,42 @@ public sealed class ConversionTests : IDisposable
     var build = new SchematicFile(1, 1, 1) { [0, 0, 0] = "minecraft:dirt_path" };
     var materials = Convert(build).Solids.SelectMany(s => s.All("side")).Select(s => s["material"]);
     Assert.Contains("minecraft/grass_path_top", materials);
+  }
+
+  [Fact]
+  public void MapDoesNotDependOnTheCulture()
+  {
+    var output = Path.Combine(_dir, "map.vmf");
+    Convert(RandomBuild());
+    var expected = File.ReadAllBytes(output);
+
+    var original = CultureInfo.CurrentCulture;
+    try
+    {
+      CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
+      Assert.Equal("\u2212", CultureInfo.CurrentCulture.NumberFormat.NegativeSign);
+      // Not the Convert helper: only the writer runs under this culture, not the checks
+      Assert.True(new Converter().Convert(Path.Combine(_dir, "build"), output, ConfigPath));
+    }
+    finally
+    {
+      CultureInfo.CurrentCulture = original;
+    }
+
+    Assert.Equal(expected, File.ReadAllBytes(output));
+  }
+
+  [Fact]
+  public void UnwritableTextureNameKeepsTheExistingMap()
+  {
+    var input = new SchematicFile(1, 1, 1) { [0, 0, 0] = "minecraft:stone" }.Save(Path.Combine(_dir, "build.schem"));
+    var config = Path.Combine(_dir, "config.yml");
+    File.WriteAllText(config, "materialsPath: x\ntextures:\n  minecraft:\n    stone:\n      texture: 'a\"b'\n");
+    var output = Path.Combine(_dir, "map.vmf");
+    File.WriteAllText(output, "old map");
+
+    Assert.False(new Converter().Convert(input, output, config));
+    Assert.Equal("old map", File.ReadAllText(output));
   }
 
   [Fact]

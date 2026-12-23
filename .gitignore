@@ -7,3 +7,4 @@ riderModule.iml
 /samples/*
 !/samples/fetch.sh
 !/samples/sources.tsv
+/.idea/
