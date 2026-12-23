@@ -18,7 +18,6 @@ dotnet run --project McSource.Core.Cli -- build.schem -o map.vmf
 ```
 
 - `.github/workflows/build.yml` tests and packages every push to master and every pull request; pushing a `v*` tag also publishes a prerelease.
-- The vmfSharp repo has its `bin/` and `obj/` committed, so building dirties the submodule. `.gitmodules` sets `ignore = dirty` to hide that; do not commit it.
 - `dotnet sln add` needs `--include-references false`, otherwise it adds `fNbt` twice and the solution no longer loads.
 - Libraries target `netstandard2.1`; the CLI and tests are `net10.0`. Nullable reference types are used (`Block?`).
 
