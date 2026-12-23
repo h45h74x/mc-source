@@ -73,20 +73,27 @@ The timer sets the value after the gamemode and player class code, which runs af
 
 Prototype on the samples with slabs or stairs. Today many of these are cubes that merge with full blocks or are hidden, so the real shape costs brushes in detailed builds and saves them on big roofs and floors.
 
-| Sample | Slabs, stairs | Today | Planned | Change |
-|---|---|---|---|---|
-| house-12727 | 518, 1607 | 11185 | 11965 | +7 % |
-| island | 1054, 1418 | 8207 | 7975 | -3 % |
-| interior-exterior | 475, 766 | 5149 | 5456 | +6 % |
-| mansion | 587, 1054 | 2124 | 1812 | -15 % |
-| smallhouse1 | 135, 793 | 1351 | 1634 | +21 % |
-| viking-house1 | 175, 416 | 1251 | 1236 | -1 % |
-| world-1.17.1 | 29, 0 | 73 | 49 | -33 % |
-| taiga_armorer_2 | 0, 7 | 50 | 52 | +2 |
-| SimpleHouse | 3, 12 | 39 | 41 | +2 |
-| world-new-layout | 0, 10 | 12 | 14 | +2 |
+| Sample | Slabs, stairs | Today | Planned | Change | Measured | Change to today |
+|---|---|---|---|---|---|---|
+| house-12727 | 518, 1607 | 11185 | 11965 | +7 % | 11868 | +6 % |
+| island | 1054, 1418 | 8207 | 7975 | -3 % | 7820 | -5 % |
+| interior-exterior | 475, 766 | 5149 | 5456 | +6 % | 5302 | +3 % |
+| mansion | 587, 1054 | 2124 | 1812 | -15 % | 1682 | -21 % |
+| smallhouse1 | 135, 793 | 1351 | 1634 | +21 % | 1569 | +16 % |
+| viking-house1 | 175, 416 | 1251 | 1236 | -1 % | 1087 | -13 % |
+| world-1.17.1 | 29, 0 | 73 | 49 | -33 % | 49 | -33 % |
+| taiga_armorer_2 | 0, 7 | 50 | 52 | +2 | 52 | +2 |
+| SimpleHouse | 3, 12 | 39 | 41 | +2 | 40 | +1 |
+| world-new-layout | 0, 10 | 12 | 14 | +2 | 14 | +2 |
 
 The other samples have no visible slabs or stairs. The numbers do not include the merging of double slabs and of other detail cubes, so the result should be slightly lower. Without merging, house-12727 would gain about 1800 more.
+
+"Measured" is the output of the finished converter. A brush count is all world brushes, skybox included, plus all `func_detail` brushes. The build of commit 9214c32 gives the "Today" column exactly. No converted sample has two detail brushes, or a detail and a world brush, on one 20-unit cell.
+
+Two samples differ from "Planned" by more than 5 %. A build of the finished code that merges only slabs and stairs, and keeps each double slab as an unmerged detail cube, gives the "Planned" column exactly. So the merging of the other detail cubes causes these differences; double slabs do not change these two totals.
+
+- mansion, 1812 to 1682 (-7 %): 142 dark oak fences, 6 fence gates and 2 doors now merge.
+- viking-house1, 1236 to 1087 (-12 %): 201 fences, 23 torches and 2 doors now merge.
 
 ## Risks
 
