@@ -1,20 +1,15 @@
-﻿using System;
-using System.Linq;
+﻿using System.Collections.Generic;
 using fNbt;
 using McSource.Models.Nbt.BlockEntities;
-using McSource.Models.Nbt.Enums;
 using McSource.Models.Nbt.Schematic;
 using McSource.Models.Nbt.Structs;
-using McSource.Models.Vmf;
-using VmfSharp;
-using VmfSharp.Interfaces;
 
 namespace McSource.Models.Nbt.Blocks.Abstract
 {
   /// <summary>
-  /// Minecraft Block data model, serialized as func_detail entity
+  /// Minecraft Block data model, built of boxes and serialized as func_detail entities
   /// </summary>
-  public class DetailBlock : Block, IVmfModelConvertible<Vmf.Entity>
+  public class DetailBlock : Block
   {
     public DetailBlock([NotNull] ISchematic parent, [NotNull] BlockInfo info, Coordinates coordinates, [CanBeNull] Config.Block? config,
       [CanBeNull] BlockEntity? blockEntity = default) : base(parent, info, coordinates, config, blockEntity)
@@ -22,11 +17,14 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       Translucent = true;
     }
 
-    public Vmf.Entity ToModel(IVmfRoot root)
+    /// <summary>
+    /// The boxes this block is built of, inside one block: 0 to <see cref="Common.Constants.BlockSize"/> units
+    /// on each axis, with the axes of <see cref="Coordinates"/> (Y up, Z north)
+    /// </summary>
+    public virtual IEnumerable<Box> GetBoxes()
     {
-      var entity = new Vmf.Entity(root, "func_detail");
-      entity.Solid = GetSolid(entity);
-      return entity;
+      const int size = Common.Constants.BlockSize;
+      return new[] {new Box(new Coordinates(0, 0, 0), new Coordinates(size, size, size))};
     }
   }
 }

@@ -11,7 +11,7 @@ Each task is one commit and leaves `dotnet test mc-source.sln` green. Copy or li
 - [ ] **T2 [P] Textures for all slabs and stairs.** `McSource.Models.Config`, `GetConfigEntry` in `Block.cs`, `config.yml`, `McSource.Models.Config/README.md`.
   - The name rule, the 16 lines and the `sides` fix from the plan. Remove the five misnamed keys.
   - Accept (new `ConfigTests.cs`): type and texture are correct for `cobblestone_slab`, `stone_brick_stairs`, `deepslate_tile_slab`, `cherry_stairs`, `waxed_cut_copper_stairs`, `quartz_stairs`, the side of `sandstone_slab`, and `somemod:marble_slab`. An explicit entry wins.
-- [ ] **T3 [P] Boxes in units.** `Box.cs`, `Face/*`, `Block.cs`, `DetailBlock.cs`, `SkyboxBlock.cs`, `Schematic.cs`.
+- [x] **T3 [P] Boxes in units.** `Box.cs`, `Face/*`, `Block.cs`, `DetailBlock.cs`, `SkyboxBlock.cs`, `Schematic.cs`.
   - Plan steps 1 to 4, with full cubes only.
   - Accept: maps without detail blocks are byte-identical to before. A floor of equal fences is one brush, two kinds are two. An L of equal boxes becomes two brushes without overlap.
 
