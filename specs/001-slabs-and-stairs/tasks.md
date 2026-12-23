@@ -4,7 +4,7 @@ Each task is one commit and leaves `dotnet test mc-source.sln` green. Copy or li
 
 ## Phase 1
 
-- [ ] **T1 [P] Tests measure half blocks.** `McSource.Tests` only.
+- [x] **T1 [P] Tests measure half blocks.** `McSource.Tests` only.
   - `VmfFile.Cells` takes a cell size (default 40) and floors negative values; the current cast to `int` is wrong for -0.5.
   - Move the `Convert` helper and its temporary folder to a base class, so that new test files can use it.
   - Accept: all tests pass. A new test finds the correct 20-unit cells of a brush on both sides of the origin.
