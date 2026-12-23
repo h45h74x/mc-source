@@ -1,5 +1,4 @@
 ﻿using McSource.Models.Nbt.Blocks;
-using McSource.Models.Nbt.Blocks.Abstract;
 using McSource.Models.Nbt.Enums;
 using McSource.Models.Vmf;
 using VmfSharp;
@@ -9,20 +8,23 @@ namespace McSource.Models.Nbt.Face
 {
   public abstract class Face : IVmfModelConvertible<Vmf.Side>
   {
-    public Block Parent { get; }
+    /// <summary>
+    /// Brush this is a face of, in map units
+    /// </summary>
+    public Box Box { get; }
 
     public McDirection3D FaceDirection { get; set; }
 
     public string MaterialPath { get; set; } = "tools/toolsnodraw";
 
-    protected Face(Block parent, McDirection3D faceDirection)
+    protected Face(Box box, McDirection3D faceDirection)
     {
-      Parent = parent;
+      Box = box;
       FaceDirection = faceDirection;
     }
 
-    protected Face(Block parent, McDirection3D faceDirection, string materialPath)
-      : this(parent, faceDirection)
+    protected Face(Box box, McDirection3D faceDirection, string materialPath)
+      : this(box, faceDirection)
     {
       MaterialPath = materialPath;
     }

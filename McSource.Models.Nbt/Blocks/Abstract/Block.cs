@@ -73,6 +73,11 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     public Coordinates Coordinates { get; }
 
     /// <summary>
+    /// The space the block fills, in units from the grid origin
+    /// </summary>
+    public Box Box => Box.OfBlocks(Coordinates, Dimensions);
+
+    /// <summary>
     /// Additional block data
     /// </summary>
     public BlockEntity? BlockEntity { get; }
@@ -203,10 +208,12 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     }
 
 
-    protected virtual Face.Face GetFace(McDirection3D pos)
-    {
-      return new SolidFace(this, pos, GetTexturePath(pos));
-    }
+    protected virtual string GetMaterial(McDirection3D pos) => GetTexturePath(pos);
+
+    /// <summary>
+    /// Materials of the six faces, in the order of <see cref="McDirection3D"/>
+    /// </summary>
+    public string[] GetMaterials() => Enum.GetValues(typeof(McDirection3D)).Cast<McDirection3D>().Select(GetMaterial).ToArray();
 
     #region Static Methods
 
@@ -245,19 +252,7 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       return new SolidBlock(parent, blockInfo, coordinates, config, blockEntity);
     }
 
-    protected virtual IEnumerable<Vmf.Side> GetSolidSides(Vmf.Solid solid)
-    {
-      return Enum.GetValues(typeof(McDirection3D))
-        .Cast<McDirection3D>()
-        .Select(d => GetFace(d).ToModel(solid));
-    }
-
-    protected Vmf.Solid GetSolid(IVmfRoot root)
-    {
-      var solid = new Vmf.Solid(root);
-      solid.Sides = GetSolidSides(solid).ToArray();
-      return solid;
-    }
+    protected Vmf.Solid GetSolid(IVmfRoot root) => SolidFace.ToSolid(root, Box, Parent.Offset, GetMaterials());
 
     #endregion
 
