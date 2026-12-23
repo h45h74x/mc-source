@@ -33,4 +33,6 @@ T4 and T5 both add a case to `Block.Create`; merge T4 first.
 - [x] **T7 Samples and documentation.** `README.md`, `CLAUDE.md`, `McSource.Models.Config/README.md`.
   - Run `SampleTests`, compare the brush counts with the table in `plan.md`, and explain each difference above 5 %.
   - Remove "stairs and slabs become full cubes", mark slab and stairs as implemented, update the known gaps, describe the name rule.
+- [x] **T9 Old block names.** `legacy-blocks.txt`, `LegacyBlocks.cs`, `BlockInfo.cs`, the two readers, `OldNameTests.cs`.
+  - Accept: R10. Each name that both worlds use has its old and its new meaning in a test. A table target without a config entry is on the list in the test. Modern samples convert byte-identically.
 - [ ] **T8 `qa`, then `reviewer`.** Then the user tries one map in Garry's Mod: compile, stairs, slab edges, spawn. Close #7 and #8 after that.

@@ -17,6 +17,7 @@ Slabs and stairs get their real shape in the map. Today each one is a full cube.
 - **R7 Textures:** every vanilla slab and stair up to 26.4 has a shape and the texture of its material. Slabs and stairs of mods get a shape without configuration. A slab whose `type` is not `top`, `bottom` or absent, such as a vertical slab, stays a full cube.
 - **R8 Walking:** a player walks up stairs and onto bottom slabs without a jump (D1).
 - **R9 Robustness:** every map still passes `VmfFile.AssertCompilable`. No brushes overlap.
+- **R10 Old names:** a named palette from before 1.13 (structure file, Litematica) resolves to the modern block, with its `facing`, `half` and `axis`. A palette from 1.13 or later does not change.
 
 ### Step corners
 
