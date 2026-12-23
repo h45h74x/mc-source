@@ -73,11 +73,6 @@ namespace McSource.Models.Nbt.Schematic
       }
     }
 
-    private static TTag Require<TTag>(NbtCompound parent, string name) where TTag : NbtTag
-    {
-      return parent.Get<TTag>(name) ?? throw new ArgumentException($"Not a supported Sponge schematic: '{name}' is missing");
-    }
-
     private static IDictionary<Coordinates, BlockEntity> LoadBlockEntities(NbtCompound blocks)
     {
       var result = new Dictionary<Coordinates, BlockEntity>();

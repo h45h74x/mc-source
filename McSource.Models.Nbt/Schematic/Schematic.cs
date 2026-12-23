@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using fNbt;
+using fNbt.Tags;
 using McSource.Logging;
 using McSource.Models.Nbt.BlockEntities;
 using McSource.Models.Nbt.Blocks;
@@ -61,7 +63,7 @@ namespace McSource.Models.Nbt.Schematic
       }
       catch (Exception e)
       {
-        Log.Error($"Could not read Schematic '{this.GetType().Name}' from source {nameof(T)}", e);
+        Log.Error($"Could not read Schematic '{this.GetType().Name}' ", e);
         throw;
       }
     }
@@ -134,6 +136,14 @@ namespace McSource.Models.Nbt.Schematic
     }
 
     #endregion
+
+    /// <summary>
+    /// Gets a tag the format cannot be read without
+    /// </summary>
+    protected static TTag Require<TTag>(NbtCompound parent, string name) where TTag : NbtTag
+    {
+      return parent.Get<TTag>(name) ?? throw new ArgumentException($"Not a supported schematic: '{name}' is missing");
+    }
 
     #region Block Array Operations
 

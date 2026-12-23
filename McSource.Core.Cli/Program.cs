@@ -8,7 +8,7 @@ namespace McSource.Core.Cli
 {
   public class Program
   {
-    private const string Usage = @"Converts a Minecraft schematic (.schem) to a Source engine map (.vmf).
+    private const string Usage = @"Converts a Minecraft build (.schem, .litematic or structure .nbt) to a Source engine map (.vmf).
 
 Usage: mc-source <schematic> [options]
 

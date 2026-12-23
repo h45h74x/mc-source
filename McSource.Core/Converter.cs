@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using fNbt;
+using fNbt.Tags;
 using McSource.Logging;
 using McSource.Models.Nbt;
 using McSource.Models.Nbt.Schematic;
@@ -18,7 +19,7 @@ namespace McSource.Core
     public EngineLimits Limits { get; set; } = EngineLimits.GarrysMod;
 
     /// <summary>
-    /// Converts a schematic file to a .vmf file. Problems are logged.
+    /// Converts a schematic file (Sponge, Litematica or Minecraft structure) to a .vmf file. Problems are logged.
     /// </summary>
     /// <param name="materialsPath">Game "materials" folder. If set, textures missing from it are reported.</param>
     /// <param name="region">Part of the schematic to convert, relative to its lowest corner. Default: everything.</param>
@@ -38,7 +39,7 @@ namespace McSource.Core
       {
         var nbtFile = new NbtFile();
         nbtFile.LoadFromFile(schematicPath);
-        schematic = new SpongeSchematic(config, nbtFile.RootTag, region);
+        schematic = ReadSchematic(config, nbtFile.RootTag, region);
       }
       catch (Exception e)
       {
@@ -76,6 +77,30 @@ namespace McSource.Core
       
       Log.Info($"Successfully created vmf file '{outputPath}'");
       return true;
+    }
+
+    /// <summary>
+    /// Picks the format by content, since file extensions are not reliable
+    /// </summary>
+    private static ISchematic ReadSchematic(Config config, NbtCompound root, Region? region)
+    {
+      if (root.Contains("Regions"))
+      {
+        return new LitematicaSchematic(config, root, region);
+      }
+
+      if (root.Contains("blocks"))
+      {
+        return new StructureSchematic(config, root, region);
+      }
+
+      if (root.Contains("Materials"))
+      {
+        throw new NotSupportedException("This is an old .schematic file from before Minecraft 1.13, which is not supported yet. "
+                                        + "Load it with a current WorldEdit and save it again.");
+      }
+
+      return new SpongeSchematic(config, root, region);
     }
 
     private static void LogMissingTextures(Map map, string materialsPath)

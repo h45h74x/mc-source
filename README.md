@@ -44,6 +44,10 @@ Below you can find information about supported source files, including the progr
 | MC Version | Format | Extension | Compatible Programs |
 |-|-|-|-|
 | 1.15.+ (tested) | [Sponge Schematic Specification](https://github.com/SpongePowered/Schematic-Specification) v1, v2 and v3 | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
+| 1.13+ | [Litematica](https://github.com/maruohon/litematica) | `.litematic` | Litematica |
+| 1.13+ | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
+
+Old `.schematic` files from before Minecraft 1.13 are not supported yet. Load them with a current WorldEdit and save them again.
 
 
 ## :hammer_and_wrench: Building from source

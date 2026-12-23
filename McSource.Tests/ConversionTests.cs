@@ -13,10 +13,17 @@ public sealed class ConversionTests : IDisposable
 
   public void Dispose() => Directory.Delete(_dir, true);
 
-  private VmfFile Convert(SchematicFile schematic, int version = 3, Region? region = null)
+  private VmfFile Convert(SchematicFile schematic, string format = "sponge3", Region? region = null)
   {
+    var input = Path.Combine(_dir, "build");
     var output = Path.Combine(_dir, "map.vmf");
-    Assert.True(new Converter().Convert(schematic.Save(Path.Combine(_dir, "build.schem"), version), output, ConfigPath, region: region));
+    _ = format switch
+    {
+      "litematica" => schematic.SaveLitematica(input),
+      "structure" => schematic.SaveStructure(input),
+      _ => schematic.Save(input, format[^1] - '0')
+    };
+    Assert.True(new Converter().Convert(input, output, ConfigPath, region: region));
     var vmf = new VmfFile(output);
     vmf.AssertCompilable();
     return vmf;
@@ -25,7 +32,7 @@ public sealed class ConversionTests : IDisposable
   private static SchematicFile RandomBuild()
   {
     var random = new Random(1);
-    var blocks = new[] { Air, "minecraft:stone", "minecraft:stone", "minecraft:cobblestone", "minecraft:oak_slab" };
+    var blocks = new[] { Air, "minecraft:stone", "minecraft:stone", "minecraft:cobblestone", "minecraft:oak_slab", "minecraft:oak_planks" }; // 5 kinds: 3 bits each, some span two longs
     var build = new SchematicFile(7, 4, 5);
     for (var x = 0; x < build.Width; x++)
     for (var y = 0; y < build.Height; y++)
@@ -38,13 +45,15 @@ public sealed class ConversionTests : IDisposable
   }
 
   [Theory]
-  [InlineData(1)]
-  [InlineData(2)]
-  [InlineData(3)]
-  public void EveryVisibleBlockEndsUpInItsPlace(int version)
+  [InlineData("sponge1")]
+  [InlineData("sponge2")]
+  [InlineData("sponge3")]
+  [InlineData("litematica")]
+  [InlineData("structure")]
+  public void EveryVisibleBlockEndsUpInItsPlace(string format)
   {
     var build = RandomBuild();
-    var vmf = Convert(build, version);
+    var vmf = Convert(build, format);
 
     var actual = vmf.Solids
       .Where(s => s.All("side").First()["material"] != "tools/toolsskybox")
@@ -77,7 +86,7 @@ public sealed class ConversionTests : IDisposable
     {
       var (nx, ny, nz) = n;
       var outside = nx < 0 || ny < 0 || nz < 0 || nx >= b.Width || ny >= b.Height || nz >= b.Length;
-      return outside ? ny < b.Height : b[nx, ny, nz] is "minecraft:stone" or "minecraft:cobblestone";
+      return outside ? ny < b.Height : b[nx, ny, nz] is "minecraft:stone" or "minecraft:cobblestone" or "minecraft:oak_planks";
     });
 
   [Fact]

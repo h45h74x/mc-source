@@ -2,7 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
+using fNbt;
+using fNbt.Tags;
 using McSource.Models.Nbt.Properties;
 
 namespace McSource.Models.Nbt.Structs
@@ -51,6 +52,21 @@ namespace McSource.Models.Nbt.Structs
       return idSplit.Length > 1
         ? new BlockInfo(idSplit[0], idSplit[1], properties)
         : new BlockInfo(idSplit[0], properties);
+    }
+
+    /// <summary>
+    /// Reads the block state notation Minecraft uses in its own files
+    /// </summary>
+    public static BlockInfo FromTag(NbtCompound tag)
+    {
+      var info = FromString(tag.Get<NbtString>("Name")!.Value);
+      var properties = tag.Get<NbtCompound>("Properties");
+      if (properties != null)
+      {
+        info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();
+      }
+
+      return info;
     }
 
     public string ToPath() => $"{Namespace}/{Id}";
