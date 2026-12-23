@@ -5,11 +5,15 @@ using System.Linq;
 using fNbt;
 using fNbt.Tags;
 using McSource.Models.Nbt.Properties;
+using McSource.Models.Nbt.Schematic;
 
 namespace McSource.Models.Nbt.Structs
 {
   public class BlockInfo : IEquatable<BlockInfo>
   {
+    /// <summary>Data version of 17w47a. Block names and states before it are different.</summary>
+    private const int Flattening = 1451;
+
     public string Id { get; set; } = string.Empty;
     public string Namespace { get; set; } = "minecraft";
     public ICollection<Property> Properties { get; set; } = Array.Empty<Property>();
@@ -57,7 +61,8 @@ namespace McSource.Models.Nbt.Structs
     /// <summary>
     /// Reads the block state notation Minecraft uses in its own files
     /// </summary>
-    public static BlockInfo FromTag(NbtTag tag)
+    /// <param name="dataVersion">Of the file. Minecraft takes a file without one for an old one.</param>
+    public static BlockInfo FromTag(NbtTag tag, int dataVersion)
     {
       // Since 26.3, a block without properties can be just its name. In a list with other kinds of tags, that is wrapped in a nameless tag.
       if (tag is NbtCompound {Count: 1} wrapper && wrapper.Contains(""))
@@ -65,21 +70,63 @@ namespace McSource.Models.Nbt.Structs
         tag = wrapper[""]!;
       }
 
+      BlockInfo info;
       if (tag is NbtString name)
       {
-        return FromString(name.Value);
+        info = FromString(name.Value);
+      }
+      else
+      {
+        // 26.3 also renamed these
+        var state = (NbtCompound) tag;
+        info = FromString((state.Get<NbtString>("id") ?? state.Get<NbtString>("Name"))!.Value);
+        var properties = state.Get<NbtCompound>("properties") ?? state.Get<NbtCompound>("Properties");
+        if (properties != null)
+        {
+          info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();
+        }
       }
 
-      // 26.3 also renamed these
-      var state = (NbtCompound) tag;
-      var info = FromString((state.Get<NbtString>("id") ?? state.Get<NbtString>("Name"))!.Value);
-      var properties = state.Get<NbtCompound>("properties") ?? state.Get<NbtCompound>("Properties");
-      if (properties != null)
+      if (dataVersion < Flattening && info.Namespace == "minecraft")
       {
-        info.Properties = properties.Tags.Select(p => new Property(p.Name!, p.StringValue)).ToArray();
+        info.Modernize();
       }
 
       return info;
+    }
+
+    /// <summary>
+    /// Translates a state from before Minecraft 1.13, which structure and Litematica files still hold
+    /// </summary>
+    private void Modernize()
+    {
+      var properties = Properties.ToDictionary(p => p.Name, p => p.Value);
+      var block = LegacyBlocks.Find(Id, properties);
+      if (block != null)
+      {
+        Id = block.Id;
+        // The old state wins. The table's "type" is that of one data value, except for double slabs.
+        foreach (var property in block.Properties.Where(p => p.Name != "type" || p.Value == "double"))
+        {
+          if (property.Name == "type" || !properties.ContainsKey(property.Name))
+          {
+            properties[property.Name] = property.Value;
+          }
+        }
+      }
+
+      if (Id.EndsWith("_slab", StringComparison.Ordinal) && !properties.ContainsKey("type") && properties.TryGetValue("half", out var half))
+      {
+        properties["type"] = half;
+      }
+
+      // Stairs since 1.13 have "waterlogged". Without it, the shape says nothing about the neighbors, drop it to calculate it.
+      if (properties.ContainsKey("half") && !properties.ContainsKey("waterlogged"))
+      {
+        properties.Remove("shape");
+      }
+
+      Properties = properties.Select(p => new Property(p.Key, p.Value)).ToArray();
     }
 
     public string ToPath() => $"{Namespace}/{Id}";

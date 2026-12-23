@@ -65,7 +65,7 @@ public sealed class SchematicFile
   }
 
   /// <summary>Splits the build into two regions along X. The second is stored with a negative size.</summary>
-  public string SaveLitematica(string path)
+  public string SaveLitematica(string path, int? dataVersion = null)
   {
     var split = Width / 2;
     var regions = new NbtCompound("Regions")
@@ -73,7 +73,13 @@ public sealed class SchematicFile
       LitematicaRegion("a", 0, split, 100, split),
       LitematicaRegion("b", split, Width, 100 + Width - 1, -(Width - split))
     };
-    new NbtFile(new NbtCompound("") { new NbtInt("Version", 6), regions }).SaveToFile(path, NbtCompression.GZip);
+    var root = new NbtCompound("") { new NbtInt("Version", 6), regions };
+    if (dataVersion != null)
+    {
+      root.Add(new NbtInt("MinecraftDataVersion", dataVersion.Value));
+    }
+
+    new NbtFile(root).SaveToFile(path, NbtCompression.GZip);
     return path;
   }
 
@@ -116,13 +122,30 @@ public sealed class SchematicFile
   private static NbtCompound Position(string name, int x, int y, int z) =>
     new(name) { new NbtInt("x", x), new NbtInt("y", y), new NbtInt("z", z) };
 
-  private static NbtCompound State(string block) =>
-    new() { new NbtString("Name", block), new NbtCompound("Properties") { new NbtString("some", "value") } };
+  /// <summary>A block without its own properties gets one that means nothing</summary>
+  private static NbtCompound State(string block)
+  {
+    var parts = block.TrimEnd(']').Split('[');
+    var properties = (parts.Length > 1 ? parts[1] : "some=value").Split(',').Select(p => p.Split('='));
+    return new()
+    {
+      new NbtString("Name", parts[0]),
+      new NbtCompound("Properties", properties.Select(p => new NbtString(p[0], p[1])))
+    };
+  }
 
   private static readonly Dictionary<string, (byte Id, byte Data)> LegacyIds = new()
   {
     ["minecraft:air"] = (0, 0), ["minecraft:stone"] = (1, 0), ["minecraft:cobblestone"] = (4, 0),
-    ["minecraft:oak_planks"] = (5, 0), ["minecraft:oak_slab"] = (126, 0)
+    ["minecraft:oak_planks"] = (5, 0), ["minecraft:oak_slab"] = (126, 0),
+    ["minecraft:oak_stairs[facing=east,half=bottom]"] = (53, 0),
+    ["minecraft:oak_stairs[facing=west,half=bottom]"] = (53, 1),
+    ["minecraft:oak_stairs[facing=south,half=bottom]"] = (53, 2),
+    ["minecraft:oak_stairs[facing=north,half=bottom]"] = (53, 3),
+    ["minecraft:oak_stairs[facing=east,half=top]"] = (53, 4),
+    ["minecraft:oak_stairs[facing=west,half=top]"] = (53, 5),
+    ["minecraft:oak_stairs[facing=south,half=top]"] = (53, 6),
+    ["minecraft:oak_stairs[facing=north,half=top]"] = (53, 7)
   };
 
   public string SaveLegacy(string path)
@@ -223,7 +246,7 @@ public sealed class SchematicFile
     ? new() { new NbtString("", block) }
     : new() { new NbtString("id", block), new NbtCompound("properties") { new NbtString("some", "value") } };
 
-  public string SaveStructure(string path)
+  public string SaveStructure(string path, int? dataVersion = null)
   {
     var names = new List<string>();
     var blocks = new NbtList("blocks", NbtTagType.Compound);
@@ -243,12 +266,18 @@ public sealed class SchematicFile
       });
     }
 
-    new NbtFile(new NbtCompound("")
+    var root = new NbtCompound("")
     {
       new NbtList("size", new[] { new NbtInt(Width), new NbtInt(Height), new NbtInt(Length) }),
       new NbtList("palette", names.Select(State)),
       blocks
-    }).SaveToFile(path, NbtCompression.GZip);
+    };
+    if (dataVersion != null)
+    {
+      root.Add(new NbtInt("DataVersion", dataVersion.Value));
+    }
+
+    new NbtFile(root).SaveToFile(path, NbtCompression.GZip);
     return path;
   }
 }

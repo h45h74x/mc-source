@@ -34,6 +34,14 @@ Mc-Source warns if a map is probably too big for Garry's Mod to compile. Use `--
 
 Every map gets a player spawn on the highest free block near its center, and sunlight.
 
+Half a block is 20 units, but a Source player only steps up 18. A Garry's Mod map with brush entities (slabs, stairs, doors, ...) therefore contains one `lua_run` entity that sets the step height to 20, so that players walk up stairs and slabs:
+
+- The setting applies to the whole map.
+- A gamemode or addon can override it.
+- You can delete the entity in Hammer.
+
+**This has not been tested in the game yet.**
+
 Persistent configuration, specifically regarding block textures, can be found in the [Configuration README](./McSource.Models.Config/README.md) file.
 
 
@@ -45,11 +53,11 @@ Below you can find information about supported source files, including the progr
 |-|-|-|-|
 | 1.15.+ (tested) | [Sponge Schematic Specification](https://github.com/SpongePowered/Schematic-Specification) v1, v2 and v3 | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
 | 1.13+ | [Litematica](https://github.com/maruohon/litematica) | `.litematic` | Litematica |
-| 1.13+ | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
+| 1.12+ (tested) | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
 | up to 1.12 | [Schematic](https://minecraft.wiki/w/Schematic_file_format) | `.schematic` | Schematica, MCEdit, old WorldEdit |
 | 1.2+ (tested with 1.8 to 26.3) | Java Edition world | folder, `.zip` | Minecraft |
 
-Plants, redstone dust and other thin blocks are left out for now, stairs and slabs become full cubes.
+Slabs and stairs have their real shape, including corner stairs. Doors, fences, panes and other shaped blocks are still full cubes. Plants, redstone dust and other thin blocks are left out for now.
 
 To convert part of a world, note the coordinates of two opposite corners in the game (F3) and pass them as region:
 

@@ -8,6 +8,7 @@ using McSource.Models.Nbt.BlockEntities;
 using McSource.Models.Nbt.Blocks;
 using McSource.Models.Nbt.Blocks.Abstract;
 using McSource.Models.Nbt.Enums;
+using McSource.Models.Nbt.Face;
 using McSource.Models.Nbt.Structs;
 using McSource.Models.Vmf;
 using VmfSharp.Interfaces;
@@ -232,7 +233,7 @@ namespace McSource.Models.Nbt.Schematic
     {
       var best = new[] {1, 1, 1};
       var bestVisible = 0;
-      foreach (var axes in AxisOrders)
+      foreach (var axes in Box.AxisOrders)
       {
         var size = new[] {1, 1, 1};
         foreach (var axis in axes)
@@ -253,11 +254,6 @@ namespace McSource.Models.Nbt.Schematic
 
       return new BlockGroup(start, new Dimensions3D(best[0], best[1], best[2]), GetBlocks(start.Coordinates, best)!);
     }
-
-    private static readonly int[][] AxisOrders =
-    {
-      new[] {0, 1, 2}, new[] {0, 2, 1}, new[] {1, 0, 2}, new[] {1, 2, 0}, new[] {2, 0, 1}, new[] {2, 1, 0}
-    };
 
     /// <summary>
     /// Whether every block in the next layer along the axis is equal, or hidden so that its look does not matter
@@ -302,6 +298,7 @@ namespace McSource.Models.Nbt.Schematic
       var map = new Map();
       var solids = new List<Solid>();
       var entities = new List<Entity>();
+      var details = new List<DetailBlock>();
 
       foreach (var block in Blocks)
       {
@@ -316,7 +313,7 @@ namespace McSource.Models.Nbt.Schematic
             solids.Add(Group(solidBlock).ToModel(map));
             break;
           case DetailBlock detailBlock:
-            entities.Add(detailBlock.ToModel(map));
+            details.Add(detailBlock);
             break;
           default:
             Log.Error($"Failed to add block-type '{block.GetType().Name}' to map");
@@ -324,7 +321,9 @@ namespace McSource.Models.Nbt.Schematic
         }
       }
 
+      entities.AddRange(MakeDetails(map, details));
       Log.Info("Solids (blocks):".PadRight(20) + solids.Count.ToString().PadLeft(5));
+      Log.Info("Brushes (details):".PadRight(20) + entities.Count.ToString().PadLeft(5));
 
       // Surround with skybox
       var solidsSkyBox = MakeSkyBox(map);
@@ -348,6 +347,28 @@ namespace McSource.Models.Nbt.Schematic
       map.Entities = entities;
       map.World = new World(map, solids);
       return map;
+    }
+
+    /// <summary>
+    /// Merges the boxes of detail blocks with equal textures, one func_detail per box
+    /// </summary>
+    private IEnumerable<Entity> MakeDetails(IVmfRoot map, IEnumerable<DetailBlock> blocks)
+    {
+      var looks = blocks
+        .Select(block => (block, materials: block.GetMaterials()))
+        .GroupBy(b => string.Join("\n", b.materials));
+
+      foreach (var look in looks)
+      {
+        var materials = look.First().materials;
+        var boxes = look.SelectMany(b => b.block.GetBoxes().Select(box => box.Move(b.block.Coordinates * Common.Constants.BlockSize)));
+        foreach (var box in Box.Merge(boxes.ToList()))
+        {
+          var entity = new Entity(map, "func_detail");
+          entity.Solid = SolidFace.ToSolid(entity, box, Offset, materials);
+          yield return entity;
+        }
+      }
     }
 
     /// <summary>

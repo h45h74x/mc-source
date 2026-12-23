@@ -36,7 +36,11 @@ namespace McSource.Models.Vmf
       var rootTag = new VmfClass("entity");
       rootTag.Value.Add(new VmfInt("id", Id));
       rootTag.Value.Add(new VmfString("classname", ClassName));
-      rootTag.Value.Add(new VmfInt("spawnflags", 0));
+      if (!Properties.ContainsKey("spawnflags"))
+      {
+        rootTag.Value.Add(new VmfInt("spawnflags", 0));
+      }
+
       foreach (var property in Properties)
       {
         rootTag.Value.Add(new VmfString(property.Key, property.Value));

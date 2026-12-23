@@ -84,6 +84,17 @@ textures:
     texture: "minecraft\\stone"
 ```
 
+###### Slabs and stairs
+
+A `*_slab` or `*_stairs` block without its own entry gets that type, in any namespace. A slab with an unknown `type` state, such as a vertical slab of a mod, stays a full cube. Its texture is:
+
+1. For `X_stairs`: the texture of `X_slab`, if that is listed.
+2. Otherwise the texture of block `X`. If `X` ends with `brick` or `tile`, the block is `Xs` (`stone_brick_slab` uses
+   `stone_bricks`).
+3. If that block has no texture entry, its name is the texture.
+
+An explicit entry always wins, and needs its own `type`.
+
 ###### Possible block types:
 
 | Type       | Description                                                                         | Implemented |
@@ -99,8 +110,8 @@ textures:
 | plant      | A plant-shaped block                                                                | no          |
 | rod        | A rod-shaped block                                                                  | no          |
 | sign       | A sign-shaped block, maybe containing text                                          | no          |
-| slab       | A slab-shaped block that can be placed on the upper or lower half of an empty space | no          |
-| stairs     | A stair-shaped block that can connect to nearby stairs                              | no          |
+| slab       | A slab-shaped block that can be placed on the upper or lower half of an empty space | yes         |
+| stairs     | A stair-shaped block that can connect to nearby stairs                              | yes         |
 | torch      | A torch-shaped block                                                                | no          |
 | trapdoor   | A trapdoor-shaped block which can be opened or closed                               | no          |
 | ignored    | Do not process                                                                      | no          |
@@ -124,7 +135,7 @@ texture: "minecraft\\stone"
 ###### Sides
 
 The paths to use for each block side. The sides _'front'_, _'back'_, _'left'_ and _'right'_ take precedence over _'
-sides'_, which takes precedence over _'default'_:
+side'_ (or _'sides'_), which takes precedence over _'all'_ and _'default'_:
 
 ```yml
 texture:

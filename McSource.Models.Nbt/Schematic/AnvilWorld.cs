@@ -197,7 +197,8 @@ namespace McSource.Models.Nbt.Schematic
         return null;
       }
 
-      var palette = paletteTag.Select(state => BlockInfo.FromTag(state)).ToArray();
+      // A section with a palette is from 1.13 or later
+      var palette = paletteTag.Select(state => BlockInfo.FromTag(state, int.MaxValue)).ToArray();
       var packed = (states?.Get<NbtLongArray>("data") ?? section.Get<NbtLongArray>("BlockStates"))?.Value;
       if (packed == null)
       {

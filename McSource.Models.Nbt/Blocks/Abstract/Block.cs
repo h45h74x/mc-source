@@ -73,6 +73,11 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     public Coordinates Coordinates { get; }
 
     /// <summary>
+    /// The space the block fills, in units from the grid origin
+    /// </summary>
+    public Box Box => Box.OfBlocks(Coordinates, Dimensions);
+
+    /// <summary>
     /// Additional block data
     /// </summary>
     public BlockEntity? BlockEntity { get; }
@@ -109,17 +114,8 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       Dimensions = dimensions;
     }
 
-    private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info)
-    {
-      if (!config.Textures.Namespaces.TryGetValue(info.Namespace, out var ns))
-      {
-        return default;
-      }
-
-      return !ns.Blocks.TryGetValue(info.Id, out var block)
-        ? default
-        : block;
-    }
+    private static Config.Block? GetConfigEntry(Config.Config config, BlockInfo info) =>
+      config.Textures.GetBlock(info.Namespace, info.Id);
 
     public IDictionary<McDirection3D, Block?> GetNeighbors() =>
       new Dictionary<McDirection3D, Block?>(6)
@@ -212,10 +208,12 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     }
 
 
-    protected virtual Face.Face GetFace(McDirection3D pos)
-    {
-      return new SolidFace(this, pos, GetTexturePath(pos));
-    }
+    protected virtual string GetMaterial(McDirection3D pos) => GetTexturePath(pos);
+
+    /// <summary>
+    /// Materials of the six faces, in the order of <see cref="McDirection3D"/>
+    /// </summary>
+    public string[] GetMaterials() => Enum.GetValues(typeof(McDirection3D)).Cast<McDirection3D>().Select(GetMaterial).ToArray();
 
     #region Static Methods
 
@@ -238,11 +236,19 @@ namespace McSource.Models.Nbt.Blocks.Abstract
         case BlockType.Plant:
         case BlockType.Rod:
         case BlockType.Sign:
-        case BlockType.Slab:
-        case BlockType.Stairs:
         case BlockType.Torch:
         case BlockType.Trapdoor:
           return new DetailBlock(parent, blockInfo, coordinates, config, blockEntity);
+        case BlockType.Slab:
+          // A double slab is a full cube. Other types belong to mods, such as vertical slabs, whose shape is unknown.
+          if (blockInfo.Properties.Any(p => p.Name == "type" && p.Value != "top" && p.Value != "bottom"))
+          {
+            break;
+          }
+
+          return new SlabBlock(parent, blockInfo, coordinates, config, blockEntity);
+        case BlockType.Stairs:
+          return new StairsBlock(parent, blockInfo, coordinates, config, blockEntity);
         case BlockType.Ignored:
           return new IgnoredBlock(parent, blockInfo, coordinates, blockEntity);
         default:
@@ -254,19 +260,7 @@ namespace McSource.Models.Nbt.Blocks.Abstract
       return new SolidBlock(parent, blockInfo, coordinates, config, blockEntity);
     }
 
-    protected virtual IEnumerable<Vmf.Side> GetSolidSides(Vmf.Solid solid)
-    {
-      return Enum.GetValues(typeof(McDirection3D))
-        .Cast<McDirection3D>()
-        .Select(d => GetFace(d).ToModel(solid));
-    }
-
-    protected Vmf.Solid GetSolid(IVmfRoot root)
-    {
-      var solid = new Vmf.Solid(root);
-      solid.Sides = GetSolidSides(solid).ToArray();
-      return solid;
-    }
+    protected Vmf.Solid GetSolid(IVmfRoot root) => SolidFace.ToSolid(root, Box, Parent.Offset, GetMaterials());
 
     #endregion
 

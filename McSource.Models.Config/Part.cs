@@ -35,7 +35,7 @@ namespace McSource.Models.Config
       
       var textureDefault = sides.GetOrDefault("default") ?? null;
       var textureAll =  sides.GetOrDefault("all") ?? textureDefault;
-      var textureSides =  sides.GetOrDefault("side") ?? textureAll;
+      var textureSides =  sides.GetOrDefault("side") ?? sides.GetOrDefault("sides") ?? textureAll;
 
       var top = sides.GetOrDefault("top") ?? textureSides;
       var bottom = sides.GetOrDefault("bottom") ?? textureSides;
