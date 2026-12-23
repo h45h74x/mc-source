@@ -25,10 +25,9 @@ namespace McSource.Models.Nbt.Face
 
     public override Vmf.Side ToModel(IVmfRoot root)
     {
-      var model = new Vmf.Side(root)
-      {
-        Material = MaterialPath
-      };
+      UAxis uAxis;
+      VAxis vAxis;
+      Plane plane;
 
       var coords = (Parent.Coordinates + Parent.Parent.Offset) * Constants.BlockSize;
       var dims = new Dimensions3D(Parent.Dimensions) * Constants.BlockSize;
@@ -42,10 +41,10 @@ namespace McSource.Models.Nbt.Face
       switch (FaceDirection.ToValve())
       {
         case ValveDirection3D.Bottom:
-          model.UAxis = new UAxis(root, 1, 0, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, -1, 0, translation, scaling);
+          uAxis = new UAxis(root, 1, 0, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, -1, 0, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(0, 0, pZ),
             coords.ToVertex(0, 0, 0),
@@ -53,10 +52,10 @@ namespace McSource.Models.Nbt.Face
           );
           break;
         case ValveDirection3D.Top:
-          model.UAxis = new UAxis(root, -1, 0, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, -1, 0, translation, scaling);
+          uAxis = new UAxis(root, -1, 0, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, -1, 0, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(pX, pY, pZ),
             coords.ToVertex(pX, pY, 0),
@@ -65,10 +64,10 @@ namespace McSource.Models.Nbt.Face
           break;
 
         case ValveDirection3D.South:
-          model.UAxis = new UAxis(root, 1, 0, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, 0, -1, translation, scaling);
+          uAxis = new UAxis(root, 1, 0, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, 0, -1, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(pX, 0, 0),
             coords.ToVertex(0, 0, 0),
@@ -76,10 +75,10 @@ namespace McSource.Models.Nbt.Face
           );
           break;
         case ValveDirection3D.North:
-          model.UAxis = new UAxis(root, -1, 0, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, 0, -1, translation, scaling);
+          uAxis = new UAxis(root, -1, 0, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, 0, -1, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(pX, pY, pZ),
             coords.ToVertex(0, pY, pZ),
@@ -88,10 +87,10 @@ namespace McSource.Models.Nbt.Face
           break;
 
         case ValveDirection3D.West:
-          model.UAxis = new UAxis(root, 0, -1, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, 0, -1, translation, scaling);
+          uAxis = new UAxis(root, 0, -1, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, 0, -1, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(0, 0, 0),
             coords.ToVertex(0, 0, pZ),
@@ -99,10 +98,10 @@ namespace McSource.Models.Nbt.Face
           );
           break;
         case ValveDirection3D.East:
-          model.UAxis = new UAxis(root, 0, 1, 0, translation, scaling);
-          model.VAxis = new VAxis(root, 0, 0, -1, translation, scaling);
+          uAxis = new UAxis(root, 0, 1, 0, translation, scaling);
+          vAxis = new VAxis(root, 0, 0, -1, translation, scaling);
 
-          model.Plane = new Plane(
+          plane = new Plane(
             root,
             coords.ToVertex(pX, pY, 0),
             coords.ToVertex(pX, pY, pZ),
@@ -114,7 +113,10 @@ namespace McSource.Models.Nbt.Face
           throw new ArgumentOutOfRangeException();
       }
 
-      return model;
+      return new Vmf.Side(root, plane, uAxis, vAxis)
+      {
+        Material = MaterialPath
+      };
     }
   }
 }

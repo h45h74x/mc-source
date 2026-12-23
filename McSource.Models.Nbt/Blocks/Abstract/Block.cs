@@ -265,7 +265,6 @@ namespace McSource.Models.Nbt.Blocks.Abstract
     {
       var solid = new Vmf.Solid(root);
       solid.Sides = GetSolidSides(solid).ToArray();
-      solid.Editor = Editor.Default(solid);
       return solid;
     }
 

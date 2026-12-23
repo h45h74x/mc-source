@@ -9,7 +9,6 @@ using McSource.Models.Nbt.Structs;
 using McSource.Models.Vmf;
 using VmfSharp;
 using VmfSharp.Interfaces;
-using VmfSharp.Models.Structs;
 
 namespace McSource.Models.Nbt.Blocks
 {
@@ -33,12 +32,6 @@ namespace McSource.Models.Nbt.Blocks
     {
       var solid = new Vmf.Solid(root);
       solid.Sides = Enum.GetValues(typeof(McDirection3D)).Cast<McDirection3D>().Select(pos => GetFace(pos).ToModel(solid)).ToArray();
-      solid.Editor = new Editor(solid)
-      {
-        Color = new Rgb(0, 180, 0),
-        VisGroupShown = true,
-        VisGroupAutoShown = true
-      };
       return solid;
     }
 

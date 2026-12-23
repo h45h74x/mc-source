@@ -25,8 +25,10 @@ namespace McSource.Models.Vmf
     public Editor Editor { get; set; }
     public string ClassName { get; set; }
     
-    public Entity(IVmfRoot root) : base(root)
+    public Entity(IVmfRoot root, string className) : base(root)
     {
+      ClassName = className;
+      Editor = Editor.Default(this);
     }
 
     public override IVmf ToVmf(int indentation)

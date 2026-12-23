@@ -1,0 +1,6 @@
+<Project>
+  <!-- libs/fNbt names a Visual Studio rule set that the .NET SDK does not ship (MSB3884) -->
+  <PropertyGroup Condition="'$(CodeAnalysisRuleSet)' == 'MinimumRecommendedRules.ruleset'">
+    <CodeAnalysisRuleSet />
+  </PropertyGroup>
+</Project>
