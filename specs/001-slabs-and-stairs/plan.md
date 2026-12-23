@@ -1,0 +1,94 @@
+# Plan
+
+The project split stays. All shape code lives in `McSource.Models.Nbt`, the name rule in `McSource.Models.Config`, the game-specific step height in the `EngineLimits` profile.
+
+## Design
+
+1. **`Box`** (new, Models.Nbt): min and max corner in units, relative to the grid origin. `Box.Merge` joins boxes that touch and have the same cross-section. It tries the six axis orders and keeps the smallest result. Merged boxes never overlap.
+2. **`Face`/`SolidFace`** take a `Box` instead of reading whole blocks from their parent. `SolidBlock`, `BlockGroup` and `SkyboxBlock` pass the box of their `Coordinates` and `Dimensions`. Their output does not change.
+3. **`DetailBlock.GetBoxes()`** (virtual): the boxes inside one block, 0 to 40 units. Default: the full cube.
+   - `SlabBlock` returns one box, `StairsBlock` two or three.
+   - A later pane, fence or trapdoor is one more subclass and one line in `Block.Create`. Plants are not boxes and need their own brush; not prepared here.
+4. **`Schematic.ToModel`** collects the boxes of all drawable `DetailBlock`s, groups them by their six textures, merges each group and writes one `func_detail` per box. Doors, fences and the like remain cubes, but equal ones now merge too.
+5. **`Block.Create`**: `Slab` with `type=double` becomes a `SolidBlock`.
+
+Textures need no offsets: they are aligned to the world, so a bottom slab shows the lower half of its texture, as in Minecraft.
+
+## Facing
+
+Do not use `McDirection3D` or `GetNeighbors()` for facing. In both, `East` means X-1 and `North` means Z-1: the wrong way round, but consistent with `SolidFace`, so leave them alone. `StairsBlock` maps the property to a grid offset:
+
+`east` (+1,0), `west` (-1,0), `north` (0,+1), `south` (0,-1) as (X,Z). Left of `(x,z)` is `(-z,x)`.
+
+Step: straight = facing half; outer = facing half and side; inner = facing half, plus the quarter behind it on the side.
+
+## Stair shape without a stored value
+
+Same rules as Minecraft. "Stair" means a stair with the same `half`.
+
+1. The block in front (at `facing`) is a stair turned by 90 degrees: `outer`, unless rule 3 blocks it.
+2. Otherwise the block behind is a stair turned by 90 degrees: `inner`, unless rule 3 blocks it.
+3. Blocked: the neighbor opposite to the other stair's facing (rule 1), or at the other stair's facing (rule 2), is a stair with the same facing as this one.
+4. `_left` if the other stair faces left of this one, else `_right`. Otherwise `straight`.
+
+A prototype gave the stored value for all 4070 stairs in the seven samples of 1.13 and later that contain stairs.
+
+Remove `shape=` from `legacy-blocks.txt`: it says `outer_right` for all oak stairs and `straight` for all others. At the edge of a region the neighbors are missing, so a corner there can become straight.
+
+## func_detail, not world brushes
+
+- World brushes split the visibility leaves. Hundreds of half blocks would make VVIS slow and create many small leaves.
+- The compiler moves `func_detail` brushes into the world, so they cost no entity in the game. During the compile they count against the entity limit, which equals the brush limit (8192 in the older SDK 2013, 65536 entities and 32768 brushes in the current one).
+- `func_detail` does not seal a map. The skybox does that.
+
+## Visibility and spawn
+
+`DetailBlock` stays `Translucent`, so neighbors stay visible and `CanDraw` works unchanged. `FindSpawn` works unchanged: only `IgnoredBlock` is free. On a bottom slab the player drops 19 units, without damage.
+
+## Textures
+
+Vanilla 26.4 has 106 slabs and 102 stairs. `config.yml` lacks 86 slabs and 98 stairs. Five of its slab keys use names that do not exist (`stone_bricks_slab` instead of `stone_brick_slab`).
+
+Rule in `Models.Config`, for an id without its own entry:
+
+- `*_slab` and `*_stairs` get that type, in any namespace.
+- `X_stairs` uses the texture of `X_slab` if that is listed.
+- Otherwise the texture of block `X`, or of `Xs` if X ends with `brick` or `tile`. If that block has no texture entry, its name is the texture.
+
+This covers 154 of the 184 missing ids. Of the rest, 16 materials get one line each, on the slab: bamboo, cherry, crimson, mangrove, pale_oak, poplar, warped, petrified_oak, purpur, smooth_quartz, blackstone, cut_red_sandstone and four waxed copper kinds. The slab of polished_calcite has a special side texture in Minecraft; it uses the plain one here. Remove the five misnamed keys. An explicit entry always wins.
+
+Bug to fix with it: the documentation and 20 entries use `sides:` for the four side faces, but `Part` reads only `side`. Sandstone slabs thus get a texture that does not exist. Accept both.
+
+## Step height (D1, option A)
+
+`EngineLimits` gets an optional map script, set for `GarrysMod`. `Converter` adds it as `lua_run` (`spawnflags` 1, key `Code`) if the map has brush entities. `Entity.ToVmf` writes a fixed `spawnflags` 0 today; let `Properties` override it, without a duplicate key.
+
+```
+hook.Add([[PlayerSpawn]], [[McSourceStepSize]], function(p) p:SetStepSize(20) end)
+```
+
+No double quotes: they break a VMF. The step height is networked, so client prediction agrees.
+
+## Expected brush counts
+
+Prototype on the samples with slabs or stairs. Today many of these are cubes that merge with full blocks or are hidden, so the real shape costs brushes in detailed builds and saves them on big roofs and floors.
+
+| Sample | Slabs, stairs | Today | Planned | Change |
+|---|---|---|---|---|
+| house-12727 | 518, 1607 | 11185 | 11965 | +7 % |
+| island | 1054, 1418 | 8207 | 7975 | -3 % |
+| interior-exterior | 475, 766 | 5149 | 5456 | +6 % |
+| mansion | 587, 1054 | 2124 | 1812 | -15 % |
+| smallhouse1 | 135, 793 | 1351 | 1634 | +21 % |
+| viking-house1 | 175, 416 | 1251 | 1236 | -1 % |
+| world-1.17.1 | 29, 0 | 73 | 49 | -33 % |
+| taiga_armorer_2 | 0, 7 | 50 | 52 | +2 |
+| SimpleHouse | 3, 12 | 39 | 41 | +2 |
+| world-new-layout | 0, 10 | 12 | 14 | +2 |
+
+The other samples have no visible slabs or stairs. The numbers do not include the merging of double slabs and of other detail cubes, so the result should be slightly lower. Without merging, house-12727 would gain about 1800 more.
+
+## Risks
+
+- No Source tool runs in the tests. Compile time and the step height need a try in Garry's Mod.
+- house-12727 exceeds the 8192 limit before and after this feature.
