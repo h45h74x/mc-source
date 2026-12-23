@@ -65,7 +65,7 @@ public sealed class SchematicFile
   }
 
   /// <summary>Splits the build into two regions along X. The second is stored with a negative size.</summary>
-  public string SaveLitematica(string path)
+  public string SaveLitematica(string path, int? dataVersion = null)
   {
     var split = Width / 2;
     var regions = new NbtCompound("Regions")
@@ -73,7 +73,13 @@ public sealed class SchematicFile
       LitematicaRegion("a", 0, split, 100, split),
       LitematicaRegion("b", split, Width, 100 + Width - 1, -(Width - split))
     };
-    new NbtFile(new NbtCompound("") { new NbtInt("Version", 6), regions }).SaveToFile(path, NbtCompression.GZip);
+    var root = new NbtCompound("") { new NbtInt("Version", 6), regions };
+    if (dataVersion != null)
+    {
+      root.Add(new NbtInt("MinecraftDataVersion", dataVersion.Value));
+    }
+
+    new NbtFile(root).SaveToFile(path, NbtCompression.GZip);
     return path;
   }
 
@@ -240,7 +246,7 @@ public sealed class SchematicFile
     ? new() { new NbtString("", block) }
     : new() { new NbtString("id", block), new NbtCompound("properties") { new NbtString("some", "value") } };
 
-  public string SaveStructure(string path)
+  public string SaveStructure(string path, int? dataVersion = null)
   {
     var names = new List<string>();
     var blocks = new NbtList("blocks", NbtTagType.Compound);
@@ -260,12 +266,18 @@ public sealed class SchematicFile
       });
     }
 
-    new NbtFile(new NbtCompound("")
+    var root = new NbtCompound("")
     {
       new NbtList("size", new[] { new NbtInt(Width), new NbtInt(Height), new NbtInt(Length) }),
       new NbtList("palette", names.Select(State)),
       blocks
-    }).SaveToFile(path, NbtCompression.GZip);
+    };
+    if (dataVersion != null)
+    {
+      root.Add(new NbtInt("DataVersion", dataVersion.Value));
+    }
+
+    new NbtFile(root).SaveToFile(path, NbtCompression.GZip);
     return path;
   }
 }

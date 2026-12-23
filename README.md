@@ -53,7 +53,7 @@ Below you can find information about supported source files, including the progr
 |-|-|-|-|
 | 1.15.+ (tested) | [Sponge Schematic Specification](https://github.com/SpongePowered/Schematic-Specification) v1, v2 and v3 | `.schem` | WorldEdit (AsyncWorldEdit, FAWE, ...), McEdit, Schematica, BuilderTools |
 | 1.13+ | [Litematica](https://github.com/maruohon/litematica) | `.litematic` | Litematica |
-| 1.13+ | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
+| 1.12+ (tested) | [Structure file](https://minecraft.wiki/w/Structure_file) | `.nbt` | Minecraft structure blocks |
 | up to 1.12 | [Schematic](https://minecraft.wiki/w/Schematic_file_format) | `.schematic` | Schematica, MCEdit, old WorldEdit |
 | 1.2+ (tested with 1.8 to 26.3) | Java Edition world | folder, `.zip` | Minecraft |
 

@@ -10,9 +10,17 @@ The project split stays. All shape code lives in `McSource.Models.Nbt`, the name
    - `SlabBlock` returns one box, `StairsBlock` two or three.
    - A later pane, fence or trapdoor is one more subclass and one line in `Block.Create`. Plants are not boxes and need their own brush; not prepared here.
 4. **`Schematic.ToModel`** collects the boxes of all drawable `DetailBlock`s, groups them by their six textures, merges each group and writes one `func_detail` per box. Doors, fences and the like remain cubes, but equal ones now merge too.
-5. **`Block.Create`**: `Slab` with a `type` other than `top` or `bottom` becomes a `SolidBlock`. Palettes before 1.13 name the half `half` and have own ids for double slabs; `BlockInfo.Modernize` translates both to `type`.
+5. **`Block.Create`**: `Slab` with a `type` other than `top` or `bottom` becomes a `SolidBlock`. Palettes before 1.13 name the half `half` and have own ids for double slabs; `BlockInfo.Modernize` translates them to `type` (see "Old names").
 
 Textures need no offsets: they are aligned to the world, so a bottom slab shows the lower half of its texture, as in Minecraft.
+
+## Old names
+
+A named palette from before 1.13 names a block and a variant, e.g. `planks[variant=birch]`. Each such name belongs to a numeric id and data value, so `legacy-blocks.txt` lists it as a further column on that line. The modern name has one source only. `BlockInfo.Modernize` takes the name from the table, keeps the old properties and turns `half` into `type`.
+
+The reader applies this only to a file with a data version below 1451 (17w47a, the flattening). Properties alone cannot decide safely: `snow` is a full block before and a layer since, and a modern state may omit its default properties. A file without a data version counts as old, as in Minecraft.
+
+Three names stay as they are, because `config.yml` knows only the old one: `trapdoor`, `waterlily` and the wall form of `redstone_torch`.
 
 ## Facing
 

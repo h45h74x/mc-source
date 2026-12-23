@@ -41,8 +41,7 @@ Known gaps, easy to mistake for working features:
 - `Block.Facing`, `State`, `Part` and `Stage` are never set, so directional and state-based textures always use the default. Only `SlabBlock` (`type`) and `StairsBlock` (`facing`, `half`, `shape`) read block states, for their shape. `GetTexturePath` also passes `(Stage, State, …)` to `Texture.Get(state, stage, …)`.
 - Plain `DetailBlock` types (doors, fences, panes, trapdoors, …) are exported as full cubes.
 - The step height script has not been tried in Garry's Mod.
-- A corner stair at the edge of a region can become straight if its shape is calculated: before 1.13, and in newer files whose stairs lack `waterlogged`.
-- Structure files of 1.12 have no texture mapping for their old names, e.g. `wooden_slab`. `stone_slab2` stays a full cube.
+- A corner stair at the edge of a region can become straight if its shape is calculated: before 1.13, and in files without a data version whose stairs lack `waterlogged`.
 - Blocks on the sides and bottom of a build count as covered there, so their outer faces are not visible. Only the top gets extra air (`Schematic.Headroom`).
 - Only `SpongeSchematic` reads block entities.
 - Plants and other thin blocks are `ignored` in `config.yml` until they have a shape.
@@ -57,6 +56,6 @@ Such tests derive from `ConversionTestBase`, which has `Convert` and a temporary
 
 `SampleTests` converts real files from `samples/`, which `samples/fetch.sh` downloads; it does nothing without them, as in CI. **Run it when touching a reader**: the generated files only contain what we expect, the real ones revealed that 26.3 renamed the palette tags. Do not commit the downloaded files, their licenses vary.
 
-Version differences are handled inside the readers by looking at which tags exist, not at version numbers. Block states of all versions are parsed in `BlockInfo.FromTag`; numeric ids from before 1.13 in `LegacyBlocks`.
+Version differences are handled inside the readers by looking at which tags exist, not at version numbers. Block states of all versions are parsed in `BlockInfo.FromTag`; numeric ids from before 1.13 in `LegacyBlocks`. The one exception: named palettes from before 1.13 (data version below 1451) are translated to modern names, which `legacy-blocks.txt` lists next to the ids.
 
 Blocks renamed between Minecraft versions are handled in `config.yml` with a YAML alias, e.g. `dirt_path: *grass_path`.

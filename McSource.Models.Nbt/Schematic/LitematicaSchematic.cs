@@ -32,15 +32,16 @@ namespace McSource.Models.Nbt.Schematic
         boxes.Max(b => b.Box.Max.Y) - min.Y + 1,
         boxes.Max(b => b.Box.Max.Z) - min.Z + 1);
 
+      var dataVersion = rootTag.Get<NbtInt>("MinecraftDataVersion")?.Value ?? 0;
       foreach (var (tag, box) in boxes)
       {
-        LoadBox(tag, box, min);
+        LoadBox(tag, box, min, dataVersion);
       }
     }
 
-    private void LoadBox(NbtCompound tag, Region box, Coordinates origin)
+    private void LoadBox(NbtCompound tag, Region box, Coordinates origin, int dataVersion)
     {
-      var palette = Require<NbtList>(tag, "BlockStatePalette").Select(state => BlockInfo.FromTag(state)).ToArray();
+      var palette = Require<NbtList>(tag, "BlockStatePalette").Select(state => BlockInfo.FromTag(state, dataVersion)).ToArray();
       var data = Require<NbtLongArray>(tag, "BlockStates").Value;
 
       var bits = PackedArray.GetBits(palette.Length, 2);
